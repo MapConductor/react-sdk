@@ -52,6 +52,7 @@ const BostonTreesPage = lazy(() => import('./pages/circle/boston/BostonTreesPage
 const PolylineClickPage = lazy(() => import('./pages/polyline/click/PolylineClickPage').then(m => ({ default: m.PolylineClickPage })));
 const RasterLayerPage = lazy(() => import('./pages/rasterlayer/RasterLayerPage').then(m => ({ default: m.RasterLayerPage })));
 const VectorTileLayerPage = lazy(() => import('./pages/vectortile/VectorTileLayerPage').then(m => ({ default: m.VectorTileLayerPage })));
+const PlateauBuildingsPage = lazy(() => import('./pages/vectortile/PlateauBuildingsPage').then(m => ({ default: m.PlateauBuildingsPage })));
 const StyleAdjustmentsPage = lazy(() => import('./pages/vectorstyle/StyleAdjustmentsPage').then(m => ({ default: m.StyleAdjustmentsPage })));
 const HeatmapLayerPage = lazy(() => import('./pages/heatmaplayer/HeatmapLayerPage').then(m => ({ default: m.HeatmapLayerPage })));
 const BasicGeoJSONPage = lazy(() => import('./pages/geojson/basic/BasicGeoJSONPage').then(m => ({ default: m.BasicGeoJSONPage })));
@@ -113,6 +114,7 @@ function pageContent(page: string | undefined) {
     case 'ground-image': return <GroundImagePage />;
     case 'raster-layer': return <RasterLayerPage />;
     case 'vector-tile': return <VectorTileLayerPage />;
+    case 'plateau-buildings': return <PlateauBuildingsPage />;
     case 'style-adjustments': return <StyleAdjustmentsPage />;
     case 'info-bubble-simple': return <SimpleInfoBubblePage />;
     case 'info-bubble-styled': return <StyledInfoBubblePage />;
