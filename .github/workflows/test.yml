@@ -44,7 +44,7 @@ jobs:
         with:
           # 各パッケージの `node --test "test/**/*.test.mjs"` は Node 21 からグロブを
           # 展開する。20 ではパターンをそのままファイル名として探し、見つからずに落ちる。
-          node-version: 22
+          node-version: 26
           cache: npm
 
       - name: Install
