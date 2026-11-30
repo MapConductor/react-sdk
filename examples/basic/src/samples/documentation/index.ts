@@ -31,6 +31,7 @@ import polygonHole from './pages/polygon-hole';
 import groundImage from './pages/ground-image';
 import rasterLayer from './pages/raster-layer';
 import vectorTile from './pages/vector-tile';
+import plateauBuildings from './pages/plateau-buildings';
 import infoBubbleSimple from './pages/info-bubble-simple';
 import infoBubbleStyled from './pages/info-bubble-styled';
 import infoBubbleMultiple from './pages/info-bubble-multiple';
@@ -74,6 +75,7 @@ const DOCUMENTATION: Record<string, SamplePageDoc> = {
   'ground-image': groundImage,
   'raster-layer': rasterLayer,
   'vector-tile': vectorTile,
+  'plateau-buildings': plateauBuildings,
   'info-bubble-simple': infoBubbleSimple,
   'info-bubble-styled': infoBubbleStyled,
   'info-bubble-multiple': infoBubbleMultiple,
