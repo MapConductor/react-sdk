@@ -12,6 +12,7 @@ import { ControlPanel, SliderControl } from '../../components/ControlPanel';
 import { MapViewContainer } from '../../MapViewContainer';
 import { useSampleI18n } from '../../samples/i18n';
 import type { Phrase } from '../../samples/language';
+import { describeTaxon, type Taxon as SpeciesInfo } from './taxa';
 import { CLOUD_ENDPOINT, geohashBounds, geohashPrecisionForZoom, queryCloud, QueryError, type BBox, type QueryResult } from './gbifQuery';
 
 /** All of Japan, from Hokkaido to Okinawa. */
@@ -93,7 +94,9 @@ function FirstView({ state, onView }: {
     return null;
 }
 
-interface Selected { position: GeoPoint; cell: string; value: number; species: { name: string; n: number }[] | null }
+interface SpeciesRow { name: string; n: number; info?: SpeciesInfo }
+
+interface Selected { position: GeoPoint; cell: string; value: number; species: SpeciesRow[] | null }
 
 /**
  * Where plants and animals have been recorded in Japan, from GBIF's
@@ -105,7 +108,7 @@ interface Selected { position: GeoPoint; cell: string; value: number; species: {
  * already seen come from memory.
  */
 export function GbifBiodiversityPage() {
-    const { t } = useSampleI18n();
+    const { t, language } = useSampleI18n();
     const [view, setView] = useState<View | null>(null);
     const [taxon, setTaxon] = useState<Taxon>('Aves');
     const [measure, setMeasure] = useState<Measure>('records');
@@ -188,11 +191,16 @@ export function GbifBiodiversityPage() {
             where: ['all', where, ['!=', ['get', 'species'], null]],
             aggregate: { groupBy: [['get', 'species']], metrics: { n: ['count'] }, orderBy: [['n', 'desc']], limit: 5 },
         }, new AbortController().signal)
-            .then(r => setSelected(s => s && s.cell === cell
-                ? { ...s, species: r.features.map(f => ({ name: String(f.properties.species), n: Number(f.properties.n) })) }
-                : s))
-            .catch(() => setSelected(s => s && s.cell === cell ? { ...s, species: [] } : s));
-    }, [measure, where]);
+            .then(r => {
+                const rows = r.features.map(f => ({ name: String(f.properties.species), n: Number(f.properties.n) }));
+                const update = (species: SpeciesRow[]) => setSelected(s => s && s.cell === cell ? { ...s, species } : s);
+                update(rows);
+                // Plain names and pictures arrive a moment later from GBIF's species API.
+                return Promise.all(rows.map(async row => ({ ...row, info: await describeTaxon(row.name, taxon, language) })))
+                    .then(update);
+            })
+            .catch(() => setSelected(s => s && s.cell === cell ? { ...s, species: s.species ?? [] } : s));
+    }, [measure, where, taxon, language]);
 
     // The layer state lives for the page; its click handler reads the latest filter through a ref.
     const selectCellRef = useRef(selectCell);
@@ -223,15 +231,28 @@ export function GbifBiodiversityPage() {
             <GeoJSONLayer state={layerState} features={features} />
             {selected && (
                 <InfoBubble position={selected.position}>
-                    <div style={{ minWidth: 180, fontSize: 13 }}>
+                    <div style={{ minWidth: 220, fontSize: 13 }}>
                         <strong>{t(TAXA[taxon])} · {t(MEASURES[measure])}: {selected.value.toLocaleString()}</strong>
+                        <div style={{ color: '#666', fontSize: 11, margin: '2px 0 6px' }}>
+                            {t({ en: 'Most recorded here', ja: 'ここでよく記録された種' })}
+                        </div>
                         {selected.species === null
                             ? <p>{t({ en: 'Looking up species…', ja: '種を調べています…' })}</p>
-                            : (
-                                <ol style={{ margin: '6px 0 0', paddingLeft: 18 }}>
-                                    {selected.species.map(s => <li key={s.name}><i>{s.name}</i> ({s.n.toLocaleString()})</li>)}
-                                </ol>
-                            )}
+                            : selected.species.map(s => (
+                                <div key={s.name} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '3px 0' }}>
+                                    {s.info
+                                        ? <img src={s.info.iconUrl} alt="" width={40} height={40} style={{ flex: 'none' }} />
+                                        : <span style={{ width: 40, height: 40, flex: 'none' }} />}
+                                    <div style={{ flex: 1, minWidth: 0, lineHeight: 1.25 }}>
+                                        <div style={{ fontWeight: 600 }}>{s.info?.commonName ?? <i>{s.name}</i>}</div>
+                                        {s.info?.commonName && <div style={{ color: '#777', fontSize: 11 }}><i>{s.name}</i></div>}
+                                    </div>
+                                    <span style={{ color: '#555', fontVariantNumeric: 'tabular-nums' }}>{s.n.toLocaleString()}</span>
+                                </div>
+                            ))}
+                        <div style={{ color: '#999', fontSize: 10, marginTop: 4 }}>
+                            {t({ en: 'Names: GBIF species API', ja: '和名: GBIF の種 API' })}
+                        </div>
                     </div>
                 </InfoBubble>
             )}

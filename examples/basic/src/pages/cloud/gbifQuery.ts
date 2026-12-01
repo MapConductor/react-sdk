@@ -37,11 +37,47 @@ export class QueryError extends Error {
     }
 }
 
+/**
+ * Firebase App Check proves to the proxy that requests come from this site.
+ * All four values are public web configuration, not secrets. Without them
+ * the page sends no token, which only a proxy run with `allowUnattested`
+ * (the local policy) accepts.
+ */
+const APP_CHECK = {
+    apiKey: import.meta.env.VITE_MC_FIREBASE_API_KEY as string | undefined,
+    appId: import.meta.env.VITE_MC_FIREBASE_APP_ID as string | undefined,
+    projectId: import.meta.env.VITE_MC_FIREBASE_PROJECT_ID as string | undefined,
+    recaptchaSiteKey: import.meta.env.VITE_MC_RECAPTCHA_SITE_KEY as string | undefined,
+};
+
+let appCheck: Promise<import('firebase/app-check').AppCheck> | undefined;
+
+/** An App Check token, or undefined when App Check is not configured. Firebase caches and refreshes it. */
+async function appCheckToken(): Promise<string | undefined> {
+    const { apiKey, appId, projectId, recaptchaSiteKey } = APP_CHECK;
+    if (!apiKey || !appId || !projectId || !recaptchaSiteKey) return undefined;
+    // Loaded on first use, so other pages never download Firebase.
+    appCheck ??= Promise.all([import('firebase/app'), import('firebase/app-check')]).then(([firebase, check]) => {
+        // On localhost reCAPTCHA cannot vouch for the page; a debug token
+        // registered in the Firebase console stands in for it during development.
+        const debugToken = import.meta.env.DEV ? (import.meta.env.VITE_MC_APPCHECK_DEBUG_TOKEN as string | undefined) : undefined;
+        if (debugToken) (self as { FIREBASE_APPCHECK_DEBUG_TOKEN?: string }).FIREBASE_APPCHECK_DEBUG_TOKEN = debugToken;
+        const app = firebase.initializeApp({ apiKey, appId, projectId }, 'mapconductor-cloud');
+        return check.initializeAppCheck(app, {
+            provider: new check.ReCaptchaEnterpriseProvider(recaptchaSiteKey),
+            isTokenAutoRefreshEnabled: true,
+        });
+    });
+    const { getToken } = await import('firebase/app-check');
+    return (await getToken(await appCheck)).token;
+}
+
 export async function queryCloud(body: object, signal: AbortSignal): Promise<QueryResult> {
     if (!CLOUD_ENDPOINT) throw new QueryError('no_endpoint', 'VITE_MC_CLOUD_ENDPOINT is not set');
+    const token = await appCheckToken();
     const response = await fetch(`${CLOUD_ENDPOINT}/v1/query`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', ...(token && { 'x-firebase-appcheck': token }) },
         body: JSON.stringify(body),
         signal,
     });
