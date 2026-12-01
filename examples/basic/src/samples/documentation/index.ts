@@ -32,6 +32,7 @@ import groundImage from './pages/ground-image';
 import rasterLayer from './pages/raster-layer';
 import vectorTile from './pages/vector-tile';
 import plateauBuildings from './pages/plateau-buildings';
+import gbifJapan from './pages/gbif-japan';
 import infoBubbleSimple from './pages/info-bubble-simple';
 import infoBubbleStyled from './pages/info-bubble-styled';
 import infoBubbleMultiple from './pages/info-bubble-multiple';
@@ -84,6 +85,7 @@ const DOCUMENTATION: Record<string, SamplePageDoc> = {
   'geojson-layer': geojsonLayer,
   'kml-layer': kmlLayer,
   'heatmap-layer': heatmapLayer,
+  'gbif-japan': gbifJapan,
   'threejs-object': threejsObject,
   'fit-bounds': fitBounds,
   'camera-restriction': cameraRestriction,
