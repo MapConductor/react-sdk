@@ -6,7 +6,7 @@ import {
     type MapDesignTypeInterface,
     type MapViewStateInterface,
 } from '@mapconductor/js-sdk-core';
-import { InfoBubble } from '@mapconductor/js-sdk-react';
+import { InfoBubble, useMapLoaded } from '@mapconductor/js-sdk-react';
 import { GeoJSONLayer, GeoJSONLayerState, GeoJSONParser, colorArgb, type GeoJSONFeatureData } from '@mapconductor/react-geojson';
 import { ControlPanel, SliderControl } from '../../components/ControlPanel';
 import { MapViewContainer } from '../../MapViewContainer';
@@ -74,26 +74,24 @@ function boundsOf(camera: MapCameraPosition | null | undefined): BBox | null {
     return [sw.longitude, sw.latitude, ne.longitude, ne.latitude];
 }
 
-/**
- * Some providers report the first camera before they know the visible
- * region. Until the map moves, assume a 1280 × 800 px view around the centre;
- * the next finished move replaces it with the real bounds.
- */
-function estimatedBounds(camera: MapCameraPosition | null | undefined): BBox | null {
-    const centre = camera?.position;
-    if (!centre) return null;
-    const degreesPerPx = 360 / 256 / 2 ** camera.zoom;
-    const halfLon = 640 * degreesPerPx;
-    const halfLat = 400 * degreesPerPx * Math.cos((centre.latitude * Math.PI) / 180);
-    return [
-        Math.max(-180, centre.longitude - halfLon),
-        Math.max(-85, centre.latitude - halfLat),
-        Math.min(180, centre.longitude + halfLon),
-        Math.min(85, centre.latitude + halfLat),
-    ];
-}
-
 interface View { bbox: BBox; zoom: number }
+
+/**
+ * Asks for the first cells once the map has loaded. Only then does the map's
+ * camera carry the visible region: a page can see its state before the
+ * engine has laid out the view, and no camera event fires until something
+ * moves. useMapLoaded is a value, so a map reused across pages counts too.
+ */
+function FirstView({ state, onView }: {
+    state: MapViewStateInterface<MapDesignTypeInterface<unknown>>;
+    onView: (camera: MapCameraPosition) => void;
+}) {
+    const loaded = useMapLoaded();
+    useEffect(() => {
+        if (loaded) onView(state.cameraPosition);
+    }, [loaded, state, onView]);
+    return null;
+}
 
 interface Selected { position: GeoPoint; cell: string; value: number; species: { name: string; n: number }[] | null }
 
@@ -206,33 +204,22 @@ export function GbifBiodiversityPage() {
         if (bbox) setView({ bbox, zoom: camera.zoom });
     }, []);
 
-    // The first camera push after the map loads carries the first visible region;
-    // after that, only finished moves ask again.
-    const handleFirstCamera = useCallback((camera: MapCameraPosition) => {
-        const bbox = boundsOf(camera) ?? estimatedBounds(camera);
-        if (bbox) setView(current => current ?? { bbox, zoom: camera.zoom });
-    }, []);
-
-    const handleStateReady = useCallback((state: MapViewStateInterface<MapDesignTypeInterface<unknown>>) => {
-        handleFirstCamera(state.cameraPosition);
-    }, [handleFirstCamera]);
+    const [mapState, setMapState] = useState<MapViewStateInterface<MapDesignTypeInterface<unknown>> | null>(null);
 
     const handleMapClick = useCallback((point: GeoPoint) => {
-        // Without a pixel tolerance the layer tests polygon interiors; with one
-        // it only tests their edges.
-        if (!layerState.processClick(point)) setSelected(null);
-    }, [layerState]);
+        if (!layerState.processClick(point, 4, mapState?.cameraPosition.zoom)) setSelected(null);
+    }, [layerState, mapState]);
 
     const billedMb = (result?.stats?.bytesBilled ?? 0) / 1e6;
 
     return (
         <MapViewContainer
             initialCamera={INIT_CAMERA}
-            onStateReady={handleStateReady}
-            onCameraMove={handleFirstCamera}
+            onStateReady={setMapState}
             onCameraMoveEnd={handleCamera}
             onMapClick={handleMapClick}
         >
+            {mapState && <FirstView state={mapState} onView={handleCamera} />}
             <GeoJSONLayer state={layerState} features={features} />
             {selected && (
                 <InfoBubble position={selected.position}>
