@@ -58,6 +58,7 @@ export const SAMPLE_PAGES: SamplePageDefinition[] = [
   { id: 'geojson-layer', label: { en: 'GeoJSON Layer', ja: 'GeoJSON レイヤー', 'es-419': 'Capa GeoJSON', de: 'GeoJSON-Ebene', th: 'เลเยอร์ GeoJSON', hi: 'GeoJSON लेयर' }, group: 'Extensions', unavailableProviders: ['google-maps-3d', 'cesium'] },
   { id: 'kml-layer', label: { en: 'KML Layer', ja: 'KML レイヤー', 'es-419': 'Capa KML', de: 'KML-Ebene', th: 'เลเยอร์ KML', hi: 'KML लेयर' }, group: 'Extensions', unavailableProviders: ['google-maps-3d', 'cesium'] },
   { id: 'heatmap-layer', label: { en: 'Heatmap Layer', ja: 'ヒートマップレイヤー', 'es-419': 'Capa de mapa de calor', de: 'Heatmap-Ebene', th: 'เลเยอร์ฮีตแมป', hi: 'हีटमैप लेयर' }, group: 'Extensions', unavailableProviders: ['google-maps-3d', 'cesium'] },
+  { id: 'gbif-japan', label: { en: 'Biodiversity in Japan (GBIF)', ja: '日本の生物の観測記録（GBIF）', 'es-419': 'Biodiversidad en Japón (GBIF)', de: 'Biodiversität in Japan (GBIF)', th: 'ความหลากหลายทางชีวภาพในญี่ปุ่น (GBIF)', hi: 'जापान की जैव विविधता (GBIF)' }, group: 'Extensions', unavailableProviders: ['google-maps-3d', 'cesium'] },
   { id: 'threejs-object', label: { en: 'Three.js Object (web only)', ja: 'Three.js (web only)', 'es-419': 'Objeto Three.js (solo web)', de: 'Three.js-Objekt (nur Web)', th: 'อ็อบเจกต์ Three.js (เว็บเท่านั้น)', hi: 'Three.js ऑब्जेक्ट (केवल वेब)' }, group: 'Extensions', unavailableProviders: ['cesium'] },
 ];
 
