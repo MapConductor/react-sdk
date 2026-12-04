@@ -28,6 +28,17 @@ import { PolygonClickPage } from 'src/pages/polygon/PolygonClickPage';
 import { PolygonGeodesicPage } from 'src/pages/polygon/PolygonGeodesicPage';
 import { PolygonHolePage } from 'src/pages/polygon/PolygonHolePage';
 import { CirclePage } from 'src/pages/circle/CirclePage';
+import { ProjectedCoordinatesPage } from 'src/pages/map/projected/ProjectedCoordinatesPage';
+import { CameraRestrictionPage } from 'src/pages/map/camerarestriction/CameraRestrictionPage';
+import { MarkerBasicPage } from 'src/pages/marker/icons/MarkerBasicPage';
+import { MarkerLabelPositionPage } from 'src/pages/marker/labelposition/MarkerLabelPositionPage';
+import { StreetTreePage } from 'src/pages/marker/streettree/StreetTreePage';
+import { AntennaHorizonsPage } from 'src/pages/circle/antennas/AntennaHorizonsPage';
+import { BostonRoadsPage } from 'src/pages/polyline/boston/BostonRoadsPage';
+import { PolygonsPage } from 'src/pages/polygon/collection/PolygonsPage';
+import { BostonBuildingsPage } from 'src/pages/polygon/boston/BostonBuildingsPage';
+import { ArakawaFloodPage } from 'src/pages/flood/ArakawaFloodPage';
+import { GbifBiodiversityPage } from 'src/pages/cloud/GbifBiodiversityPage';
 import type { MapProvider } from 'src/providers/types';
 
 export type { MapProvider };
@@ -76,6 +87,28 @@ export function MapScreen({ provider, page }: { provider: MapProvider; page: Sam
       return <PostOfficePage provider={provider} />;
     case 'post-office-cluster':
       return <PostOfficeClusterPage provider={provider} />;
+    case 'map-projected':
+      return <ProjectedCoordinatesPage provider={provider} />;
+    case 'camera-restriction':
+      return <CameraRestrictionPage provider={provider} />;
+    case 'marker-basic':
+      return <MarkerBasicPage provider={provider} />;
+    case 'marker-label-position':
+      return <MarkerLabelPositionPage provider={provider} />;
+    case 'marker-streettree':
+      return <StreetTreePage provider={provider} />;
+    case 'antenna-horizons':
+      return <AntennaHorizonsPage provider={provider} />;
+    case 'boston-roads':
+      return <BostonRoadsPage provider={provider} />;
+    case 'polygons':
+      return <PolygonsPage provider={provider} />;
+    case 'boston-buildings':
+      return <BostonBuildingsPage provider={provider} />;
+    case 'arakawa-flood':
+      return <ArakawaFloodPage provider={provider} />;
+    case 'gbif-japan':
+      return <GbifBiodiversityPage provider={provider} />;
     case 'circle':
       return <CirclePage provider={provider} />;
     case 'polyline':

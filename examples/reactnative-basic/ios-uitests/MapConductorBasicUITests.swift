@@ -473,6 +473,91 @@ final class MapConductorBasicUITests: XCTestCase {
     /// `Text` が要素ツリーに名前の無い Other としてしか出ない（実機でツリーを
     /// 取って確認した。`testDumpAccessibilityTree` 参照）。ラベルの出所は
     /// App.tsx の `PROVIDER_LABELS`。
+    /// native に揃えて足したページ（feat/rn-sample-parity）を順に開いて画を残す。
+    /// 判定はしない。開いて落ちないことと、画を目で見るためのもの。
+    func testParityPagesOpen() throws {
+        let pages: [(String, TimeInterval)] = [
+            ("Projected Coordinates", 8),
+            ("Camera Restriction", 8),
+            ("Marker", 8),
+            ("Marker Label Position", 8),
+            ("Street Trees", 60),
+            ("US Antenna Horizons", 30),
+            ("Boston Roads", 25),
+            ("Polygons", 10),
+            ("Boston Buildings", 25),
+            ("If the Arakawa Floods (PLATEAU)", 15),
+            ("Biodiversity in Japan (GBIF)", 10),
+        ]
+        waitForMapToSettle(seconds: 10)
+        for (index, page) in pages.enumerated() {
+            openPageScrolling(page.0)
+            waitForMapToSettle(seconds: page.1)
+            attach(name: String(format: "%02d-%@", index + 1, page.0))
+        }
+    }
+
+    /// Street Trees は 14.4 万本。描き終わるまで時間を追って撮る。
+    func testStreetTreesOverTime() throws {
+        waitForMapToSettle(seconds: 10)
+        openPageScrolling("Street Trees")
+        for t in [30, 60, 90, 120, 180] {
+            waitForMapToSettle(seconds: t == 30 ? 30 : (t == 180 ? 60 : 30))
+            attach(name: "trees-\(t)s")
+        }
+        let map = app.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.45))
+        map.doubleTap()
+        waitForMapToSettle(seconds: 3)
+        map.doubleTap()
+        waitForMapToSettle(seconds: 15)
+        attach(name: "trees-zoomed")
+    }
+
+    /// 一括オーバーレイ（<Circles> / <Polylines> / <Polygons>）のページを開き、
+    /// 時間を追って画を残す。US Antenna Horizons は 72 万個の円を全部送る。
+    func testBulkOverlayPages() throws {
+        waitForMapToSettle(seconds: 10)
+        openPageScrolling("US Antenna Horizons")
+        for t in [20, 40, 60, 90] {
+            waitForMapToSettle(seconds: t == 20 ? 20 : (t == 90 ? 30 : 20))
+            attach(name: "antenna-\(t)s")
+        }
+        openPageScrolling("Boston Roads")
+        waitForMapToSettle(seconds: 20)
+        attach(name: "boston-roads")
+        openPageScrolling("Boston Buildings")
+        waitForMapToSettle(seconds: 15)
+        attach(name: "boston-buildings")
+    }
+
+    /// US Antenna Horizons の「Adding to the map…」スピナー（onAddStart〜onAddEnd）。
+    /// 送信中に出て、描き終わると消えることを 5 秒おきに撮って見る。
+    func testAntennaAddProgress() throws {
+        waitForMapToSettle(seconds: 10)
+        openPageScrolling("US Antenna Horizons")
+        for t in stride(from: 5, through: 60, by: 5) {
+            waitForMapToSettle(seconds: 5)
+            attach(name: "antenna-progress-\(t)s")
+        }
+    }
+
+    /// メニューの下の方は画面外にあるので、見つかるまでドロワーをスクロールする。
+    private func openPageScrolling(_ title: String) {
+        let menuButton = app.buttons["Open samples menu"]
+        XCTAssertTrue(menuButton.waitForExistence(timeout: 30), "メニューボタンが見つからない")
+        menuButton.tap()
+        let item = app.buttons[title]
+        XCTAssertTrue(item.waitForExistence(timeout: 10), "メニューに『\(title)』が無い")
+        var tries = 0
+        while !item.isHittable && tries < 12 {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.8))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.3))
+            start.press(forDuration: 0.05, thenDragTo: end)
+            tries += 1
+        }
+        item.tap()
+    }
+
     private func selectProvider(_ name: String) {
         let picker = app.buttons["Map provider"]
         XCTAssertTrue(picker.waitForExistence(timeout: 60), "プロバイダ切り替えが見つからない")
