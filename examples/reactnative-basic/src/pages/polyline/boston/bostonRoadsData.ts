@@ -16,7 +16,6 @@
  *     n x (svarint dLat, svarint dLng)
  */
 import { decodeUtf8, loadBinaryAsset, nextFrame } from '../../bulk/loadBinaryAsset';
-import { flatBounds } from '../../bulk/viewport';
 
 const ROADS_ASSET = require('../../../../assets/boston/boston-city-roads.bin');
 
@@ -34,8 +33,6 @@ export interface Road {
   name?: string;
   /** The polyline as flat [lng, lat, lng, lat, ...], open. */
   path: number[];
-  /** [minLng, minLat, maxLng, maxLat], to find the roads in view. */
-  bounds: [number, number, number, number];
 }
 
 const FIELD_HEIGHT = 1;
@@ -110,7 +107,6 @@ export function decodeRoads(bytes: Uint8Array, idPrefix: string): Road[] {
         cls,
         name,
         path,
-        bounds: flatBounds(path),
       });
     }
   }

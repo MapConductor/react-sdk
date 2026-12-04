@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 /**
@@ -6,9 +6,8 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
  * the map (never in a card next to it): a card that grows resizes the map,
  * and a resized map is drawn again. It does not take touches.
  *
- * It covers only the page's own work. React Native's shape components report
- * nothing about adding to the map (no onAddStart / onAddProgress / onAddEnd,
- * no onAdded), so there is no "drawing" phase to show.
+ * It covers only the page's own work; {@link DrawingOverlay} covers adding to
+ * the map.
  */
 export function LoadingOverlay({ text }: { text: string }) {
   return (
@@ -21,13 +20,18 @@ export function LoadingOverlay({ text }: { text: string }) {
   );
 }
 
-/** A line over the top of the map, e.g. when only part of the data is drawn. */
-export function MapNotice({ text }: { text: string }) {
-  return (
-    <View style={styles.noticeWrap} pointerEvents="none">
-      <Text style={styles.notice}>{text}</Text>
-    </View>
-  );
+/**
+ * Over the map while a collection adds its states (between onAddStart and
+ * onAddEnd). Shown after 150 ms, as the Android and web samples' overlay is,
+ * so that a short update does not flash.
+ */
+export function DrawingOverlay({ text }: { text: string }) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(true), 150);
+    return () => clearTimeout(timer);
+  }, []);
+  return visible ? <LoadingOverlay text={text} /> : null;
 }
 
 const styles = StyleSheet.create({
@@ -58,22 +62,5 @@ const styles = StyleSheet.create({
   text: {
     color: '#0f172a',
     fontSize: 14,
-  },
-  noticeWrap: {
-    position: 'absolute',
-    top: 12,
-    left: 12,
-    right: 12,
-    alignItems: 'center',
-  },
-  notice: {
-    overflow: 'hidden',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 6,
-    color: '#FFFFFF',
-    fontSize: 12,
-    textAlign: 'center',
-    backgroundColor: 'rgba(15, 23, 42, 0.78)',
   },
 });

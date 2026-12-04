@@ -23,7 +23,6 @@
  *   not stored; the reader closes the ring again.
  */
 import { decodeUtf8, loadBinaryAsset, nextFrame } from '../../bulk/loadBinaryAsset';
-import { flatBounds } from '../../bulk/viewport';
 
 export type Dataset = 'downtown' | 'buildings' | 'parcels';
 
@@ -37,8 +36,6 @@ export interface Building {
   use?: LandUse;
   /** Rings as flat [lng, lat, lng, lat, ...]; the first is the outline, the rest holes. */
   rings: number[][];
-  /** [minLng, minLat, maxLng, maxLat] of the outline, to find the polygons in view. */
-  bounds: [number, number, number, number];
 }
 
 /** The land uses, in the order the file stores them (a land use is its index here). */
@@ -165,7 +162,6 @@ export function decodeMcpg(bytes: Uint8Array, idPrefix: string): Building[] {
       n,
       use,
       rings,
-      bounds: flatBounds(rings[0] ?? []),
     };
   }
   return buildings;

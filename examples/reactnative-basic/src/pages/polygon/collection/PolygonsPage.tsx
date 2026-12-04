@@ -7,7 +7,7 @@ import {
   createPolygonState,
   type PolygonState,
 } from '@mapconductor/js-sdk-core';
-import { Polygon } from '@mapconductor/js-sdk-react/native';
+import { Polygons } from '@mapconductor/js-sdk-react/native';
 import { MapLibreDesign } from '@mapconductor/reactnative-for-maplibre';
 
 import type { MapProvider } from '../../../providers/types';
@@ -63,10 +63,9 @@ function buildStates(rows: number, paletteIndex: number): PolygonState[] {
 }
 
 /**
- * A grid of hexagons. The native and web samples register it with one
- * Polygons(states); React Native has no <Polygons>, so each hexagon is a
- * <Polygon state> keyed by its id. A new state with the same id (Recolor)
- * replaces the old one in place.
+ * A grid of hexagons registered with one <Polygons states>, as in the native
+ * and web samples. A new state with the same id (Recolor) updates the old
+ * one in place.
  */
 export function PolygonsPage({ provider }: { provider: MapProvider }) {
   const [paletteIndex, setPaletteIndex] = useState(0);
@@ -91,9 +90,7 @@ export function PolygonsPage({ provider }: { provider: MapProvider }) {
         style={styles.map}
         designTypes={{ maplibre: MapLibreDesign.OsmBright }}
       >
-        {states.map((state) => (
-          <Polygon key={state.id} state={state} />
-        ))}
+        <Polygons states={states} />
       </MapViewContainer>
       <View style={styles.buttonRow}>
         <ActionButton label="−" onPress={removeRow} />
@@ -103,9 +100,9 @@ export function PolygonsPage({ provider }: { provider: MapProvider }) {
       <View style={styles.controlPanel}>
         <Text style={styles.title}>Polygons ({states.length})</Text>
         <Text style={styles.note}>
-          A grid of hexagons, one {'<Polygon state>'} each (React Native has no{' '}
-          {'<Polygons>'}). + / − add or remove a row, Recolor replaces every state with a new
-          fill, and tapping a hexagon changes its own fill in place.
+          A grid of hexagons in one {'<Polygons>'}. + / − add or remove a row, Recolor
+          replaces every state with a new fill, and tapping a hexagon changes its own fill in
+          place.
         </Text>
       </View>
     </View>

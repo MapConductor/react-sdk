@@ -6,23 +6,14 @@ import {
   MapCameraPosition,
   WGS84Geodesic,
   createPolylineState,
-  type PolylineState,
 } from '@mapconductor/js-sdk-core';
-import { InfoBubble, Polyline } from '@mapconductor/js-sdk-react/native';
+import { InfoBubble, Polylines } from '@mapconductor/js-sdk-react/native';
 import { MapLibreDesign } from '@mapconductor/reactnative-for-maplibre';
 
 import type { MapProvider } from '../../../providers/types';
 import { MapViewContainer } from '../../MapViewContainer';
-import { LoadingOverlay, MapNotice } from '../../bulk/BulkOverlays';
+import { LoadingOverlay } from '../../bulk/BulkOverlays';
 import { formatCount } from '../../bulk/loadBinaryAsset';
-import {
-  approximateBox,
-  boxIntersects,
-  cameraBox,
-  pickInOrder,
-  reuseStates,
-  type GeoBox,
-} from '../../bulk/viewport';
 import {
   ROAD_CLASSES,
   ROADS_ATTRIBUTION,
@@ -40,12 +31,8 @@ import { semibold } from 'src/pages/textStyles';
  * Bigger roads are drawn wider and on top. Tapping a road opens an InfoBubble
  * where it was tapped; tapping elsewhere closes it.
  *
- * Unlike the native and web samples this page does not hand every road to
- * the map: React Native has no <Polylines> and no PolylineTilingOptions, so
- * it draws the roads in view, bigger classes first, up to MAX_POLYLINES (see
- * bulk/viewport.ts).
+ * As in the native and web samples every road goes to one <Polylines>.
  */
-const MAX_POLYLINES = 2000;
 
 /** How a road class is drawn: colour, width, zIndex (bigger roads on top). */
 export const ROAD_STYLES: Record<RoadClass, { color: string; width: number; zIndex: number; label: string }> = {
@@ -97,9 +84,6 @@ export function BostonRoadsPage({ provider }: { provider: MapProvider }) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [timing, setTiming] = useState<{ load: number; decode: number } | null>(null);
   const [tap, setTap] = useState<Tap | null>(null);
-  const [box, setBox] = useState<GeoBox>(() =>
-    approximateBox(INIT_CAMERA.position, INIT_CAMERA.zoom)
-  );
 
   useEffect(() => {
     let cancelled = false;
@@ -131,32 +115,9 @@ export function BostonRoadsPage({ provider }: { provider: MapProvider }) {
   onTapRef.current = (road, point) => setTap({ road, point });
   const onMapClick = useCallback((point: GeoPoint) => onTapRef.current(null, point), []);
 
-  // Bigger classes first, then file order: zoomed out, the main roads are drawn.
-  const order = useMemo(() => {
-    if (!roads) return null;
-    const indices = roads.map((_, i) => i);
-    const rank = (road: Road) => ROAD_CLASSES.indexOf(road.cls);
-    indices.sort((a, b) => rank(roads[a]) - rank(roads[b]) || a - b);
-    return indices;
-  }, [roads]);
-
-  const selection = useMemo(() => {
-    if (!roads || !order) return null;
-    return pickInOrder(
-      order,
-      (i) => {
-        const [minLng, minLat, maxLng, maxLat] = roads[i].bounds;
-        return boxIntersects(box, minLng, minLat, maxLng, maxLat);
-      },
-      MAX_POLYLINES
-    );
-  }, [roads, order, box]);
-
-  const statesRef = useRef(new Map<number, PolylineState>());
   const states = useMemo(() => {
-    if (!roads || !selection) return [];
-    const { states: list, byIndex } = reuseStates(statesRef.current, selection.picked, (i) => {
-      const road = roads[i];
+    if (!roads) return [];
+    return roads.map((road) => {
       const style = ROAD_STYLES[road.cls];
       return createPolylineState({
         id: road.id,
@@ -167,9 +128,7 @@ export function BostonRoadsPage({ provider }: { provider: MapProvider }) {
         onClick: (event) => onTapRef.current(road, event.clicked),
       });
     });
-    statesRef.current = byIndex;
-    return list;
-  }, [roads, selection]);
+  }, [roads]);
 
   const counts = useMemo(() => {
     const byClass = Object.fromEntries(ROAD_CLASSES.map((c) => [c, 0])) as Record<RoadClass, number>;
@@ -183,12 +142,6 @@ export function BostonRoadsPage({ provider }: { provider: MapProvider }) {
 
   const tapLength = useMemo(() => (tap?.road ? roadLength(tap.road.path) : null), [tap]);
 
-  const handleCameraMoveEnd = useCallback((camera: MapCameraPosition) => {
-    setBox((current) => cameraBox(camera) ?? current);
-  }, []);
-
-  const capped = selection != null && selection.matched > selection.picked.length;
-
   return (
     <View style={styles.mapContainer}>
       <MapViewContainer
@@ -198,22 +151,14 @@ export function BostonRoadsPage({ provider }: { provider: MapProvider }) {
         style={styles.map}
         designTypes={{ maplibre: MapLibreDesign.OsmBright }}
         onMapClick={onMapClick}
-        onCameraMoveEnd={handleCameraMoveEnd}
       >
-        {states.map((state) => (
-          <Polyline key={state.id} state={state} />
-        ))}
+        <Polylines states={states} />
         {tap?.road && tap.point && tapLength != null ? (
           <InfoBubble position={tap.point} contentPadding={8}>
             <RoadInfo road={tap.road} length={tapLength} />
           </InfoBubble>
         ) : null}
       </MapViewContainer>
-      {capped ? (
-        <MapNotice
-          text={`Drawing ${formatCount(selection.picked.length)} of ${formatCount(selection.matched)} roads in view, bigger roads first. Zoom in to see them all.`}
-        />
-      ) : null}
       {loading ? <LoadingOverlay text={loading} /> : null}
       <View style={styles.controlPanel}>
         <Text style={styles.title}>Boston roads</Text>

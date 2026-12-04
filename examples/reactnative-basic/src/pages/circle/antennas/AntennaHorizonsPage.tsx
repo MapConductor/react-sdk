@@ -8,22 +8,14 @@ import {
   type CircleEvent,
   type CircleState,
 } from '@mapconductor/js-sdk-core';
-import { Circle, InfoBubble } from '@mapconductor/js-sdk-react/native';
+import { Circles, InfoBubble } from '@mapconductor/js-sdk-react/native';
 import { MapLibreDesign } from '@mapconductor/reactnative-for-maplibre';
 
 import type { MapProvider } from '../../../providers/types';
 import { MapViewContainer } from '../../MapViewContainer';
-import { LoadingOverlay, MapNotice } from '../../bulk/BulkOverlays';
+import { DrawingOverlay, LoadingOverlay } from '../../bulk/BulkOverlays';
 import { formatCount, loadBinaryAsset, nextFrame } from '../../bulk/loadBinaryAsset';
-import {
-  approximateBox,
-  boxContains,
-  cameraBox,
-  pickInOrder,
-  reuseStates,
-  type GeoBox,
-} from '../../bulk/viewport';
-import { decodeAntennas, shuffledOrder, type AntennaTable } from './antennaData';
+import { decodeAntennas, type AntennaTable } from './antennaData';
 import { semibold } from 'src/pages/textStyles';
 
 const ANTENNAS_ASSET = require('../../../../assets/antennas/us-antennas.bin');
@@ -41,12 +33,6 @@ const CARRIER_ICONS = [
   require('../../../../assets/antennas/carrier-others.png'),
 ];
 
-/**
- * The most circles on the map at once. RN has no bulk <Circles>, so each cell
- * is its own <Circle>; see bulk/viewport.ts for why the count has to stay low.
- */
-const MAX_CIRCLES = 2000;
-
 const US_CAMERA = MapCameraPosition.from({
   position: GeoPoint.from({ latitude: 39, longitude: -98 }),
   zoom: 4,
@@ -58,14 +44,22 @@ const ALASKA_CAMERA = MapCameraPosition.from({
 
 export function AntennaHorizonsPage({ provider }: { provider: MapProvider }) {
   const [table, setTable] = useState<AntennaTable | null>(null);
-  const [order, setOrder] = useState<Int32Array | null>(null);
+  const [allStates, setAllStates] = useState<CircleState[]>([]);
   const [loading, setLoading] = useState<string | null>('Loading OpenCellID data…');
   const [error, setError] = useState('');
   const [carriers, setCarriers] = useState([true, true, true, true]);
   const [alaska, setAlaska] = useState(false);
   const [tap, setTap] = useState<number | null>(null);
+  // [added, total] between onAddStart and onAddEnd, as the Android sample keeps it.
+  const [adding, setAdding] = useState<[number, number] | null>(null);
   const camera = alaska ? ALASKA_CAMERA : US_CAMERA;
-  const [box, setBox] = useState<GeoBox>(() => approximateBox(camera.position, camera.zoom));
+
+  const onCellClickRef = useRef((_index: number) => {});
+  onCellClickRef.current = (index) => setTap(index);
+  const onCellClick = useCallback((event: CircleEvent) => {
+    const id = event.state.extra;
+    if (typeof id === 'string' && id.startsWith('asr-')) onCellClickRef.current(Number(id.slice(4)));
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,10 +72,28 @@ export function AntennaHorizonsPage({ provider }: { provider: MapProvider }) {
       if (cancelled) return;
       setLoading('Preparing the cells…');
       await nextFrame();
-      const shuffled = shuffledOrder(decoded.count);
+      // Every cell, as the Android and iOS samples do: one <Circles> takes them
+      // all and the bridge sends them in acknowledged batches.
+      const states = new Array<CircleState>(decoded.count);
+      for (let i = 0; i < decoded.count; i++) {
+        const carrier = decoded.carriers[i];
+        const id = `asr-${i}`;
+        states[i] = createCircleState({
+          id,
+          center: GeoPoint.from({ latitude: decoded.latitude(i), longitude: decoded.longitude(i) }),
+          radiusMeters: 500,
+          geodesic: true,
+          zIndex: i,
+          fillColor: FILL_COLORS[carrier],
+          strokeColor: STROKE_COLORS[carrier],
+          strokeWidth: 0.5,
+          extra: id,
+          onClick: onCellClick,
+        });
+      }
       if (cancelled) return;
       setTable(decoded);
-      setOrder(shuffled);
+      setAllStates(states);
       setLoading(null);
     })().catch((e: unknown) => {
       if (cancelled) return;
@@ -91,14 +103,7 @@ export function AntennaHorizonsPage({ provider }: { provider: MapProvider }) {
     return () => {
       cancelled = true;
     };
-  }, []);
-
-  const onCellClickRef = useRef((_index: number) => {});
-  onCellClickRef.current = (index) => setTap(index);
-  const onCellClick = useCallback((event: CircleEvent) => {
-    const id = event.state.extra;
-    if (typeof id === 'string' && id.startsWith('asr-')) onCellClickRef.current(Number(id.slice(4)));
-  }, []);
+  }, [onCellClick]);
 
   // Cells of the selected carriers in total (what the native card counts).
   const selectedCount = useMemo(() => {
@@ -108,39 +113,12 @@ export function AntennaHorizonsPage({ provider }: { provider: MapProvider }) {
     return n;
   }, [table, carriers]);
 
-  // The cells in view for the selected carriers, an even sample of at most MAX_CIRCLES.
-  const selection = useMemo(() => {
-    if (!table || !order) return null;
-    return pickInOrder(
-      order,
-      (i) =>
-        carriers[table.carriers[i]] && boxContains(box, table.latitude(i), table.longitude(i)),
-      MAX_CIRCLES
-    );
-  }, [table, order, carriers, box]);
-
-  const statesRef = useRef(new Map<number, CircleState>());
+  // The selected carriers' cells, all of them (what the native samples draw).
   const states = useMemo(() => {
-    if (!table || !selection) return [];
-    const { states: list, byIndex } = reuseStates(statesRef.current, selection.picked, (i) => {
-      const carrier = table.carriers[i];
-      const id = `asr-${i}`;
-      return createCircleState({
-        id,
-        center: GeoPoint.from({ latitude: table.latitude(i), longitude: table.longitude(i) }),
-        radiusMeters: 500,
-        geodesic: true,
-        zIndex: i,
-        fillColor: FILL_COLORS[carrier],
-        strokeColor: STROKE_COLORS[carrier],
-        strokeWidth: 0.5,
-        extra: id,
-        onClick: onCellClick,
-      });
-    });
-    statesRef.current = byIndex;
-    return list;
-  }, [table, selection, onCellClick]);
+    if (!table) return [];
+    if (carriers.every(Boolean)) return allStates;
+    return allStates.filter((_, i) => carriers[table.carriers[i]]);
+  }, [table, allStates, carriers]);
 
   useEffect(() => {
     setTap(null);
@@ -148,17 +126,9 @@ export function AntennaHorizonsPage({ provider }: { provider: MapProvider }) {
 
   const toggleAlaska = () => {
     const next = !alaska;
-    const nextCamera = next ? ALASKA_CAMERA : US_CAMERA;
     setTap(null);
-    setBox(approximateBox(nextCamera.position, nextCamera.zoom));
     setAlaska(next);
   };
-
-  const handleCameraMoveEnd = useCallback((moved: MapCameraPosition) => {
-    setBox((current) => cameraBox(moved) ?? current);
-  }, []);
-
-  const capped = selection != null && selection.matched > selection.picked.length;
 
   return (
     <View style={styles.root}>
@@ -171,11 +141,13 @@ export function AntennaHorizonsPage({ provider }: { provider: MapProvider }) {
           style={styles.map}
           designTypes={{ maplibre: MapLibreDesign.OsmBright }}
           onMapClick={() => setTap(null)}
-          onCameraMoveEnd={handleCameraMoveEnd}
         >
-          {states.map((state) => (
-            <Circle key={state.id} state={state} />
-          ))}
+          <Circles
+            states={states}
+            onAddStart={(total) => setAdding([0, total])}
+            onAddProgress={(added, total) => setAdding([added, total])}
+            onAddEnd={() => setAdding(null)}
+          />
           {tap != null && table ? (
             <InfoBubble
               position={GeoPoint.from({
@@ -189,12 +161,17 @@ export function AntennaHorizonsPage({ provider }: { provider: MapProvider }) {
             </InfoBubble>
           ) : null}
         </MapViewContainer>
-        {capped ? (
-          <MapNotice
-            text={`Drawing ${formatCount(selection.picked.length)} of ${formatCount(selection.matched)} cells in view. Zoom in to see them all.`}
+        {loading ? (
+          <LoadingOverlay text={loading} />
+        ) : adding ? (
+          <DrawingOverlay
+            text={
+              adding[1] === 0
+                ? 'Drawing the map…'
+                : `Adding to the map… ${adding[0]} / ${adding[1]}`
+            }
           />
         ) : null}
-        {loading ? <LoadingOverlay text={loading} /> : null}
       </View>
       {/* Nothing in this card changes height: progress shows only over the map. */}
       <View style={styles.card}>
@@ -234,9 +211,8 @@ export function AntennaHorizonsPage({ provider }: { provider: MapProvider }) {
           })}
         </View>
         <Text style={styles.note}>
-          Cell positions shown as 500 m radius circles; not signal coverage. React Native draws the
-          cells in view for the selected carriers, up to {formatCount(MAX_CIRCLES)} at a time. MCC
-          310–314; not a complete tower inventory.
+          Cell positions shown as 500 m radius circles; not signal coverage. MCC 310–314; not a
+          complete tower inventory.
         </Text>
         <Text style={styles.note}>
           Cell tower data from{' '}

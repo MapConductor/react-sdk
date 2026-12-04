@@ -8,21 +8,13 @@ import {
   createPolygonState,
   type PolygonState,
 } from '@mapconductor/js-sdk-core';
-import { InfoBubble, Polygon } from '@mapconductor/js-sdk-react/native';
+import { InfoBubble, Polygons } from '@mapconductor/js-sdk-react/native';
 import { MapLibreDesign } from '@mapconductor/reactnative-for-maplibre';
 
 import type { MapProvider } from '../../../providers/types';
 import { MapViewContainer } from '../../MapViewContainer';
-import { LoadingOverlay, MapNotice } from '../../bulk/BulkOverlays';
+import { LoadingOverlay } from '../../bulk/BulkOverlays';
 import { formatCount } from '../../bulk/loadBinaryAsset';
-import {
-  approximateBox,
-  boxIntersects,
-  cameraBox,
-  pickInOrder,
-  reuseStates,
-  type GeoBox,
-} from '../../bulk/viewport';
 import { loadDataset, type Building, type BuildingsDoc, type Dataset, type LandUse } from './bostonData';
 import { semibold } from 'src/pages/textStyles';
 
@@ -37,11 +29,9 @@ import { semibold } from 'src/pages/textStyles';
  * Tapping a polygon highlights it and names it; tapping elsewhere says nothing
  * was hit.
  *
- * Unlike the native and web samples this page does not hand every polygon to
- * the map: React Native has no <Polygons>, so it draws the polygons in view,
- * biggest first, up to MAX_POLYGONS (see bulk/viewport.ts).
+ * As in the native and web samples every polygon of the dataset and area
+ * goes to one <Polygons>.
  */
-const MAX_POLYGONS = 1500;
 
 const DATASETS: { key: Dataset; label: string }[] = [
   { key: 'downtown', label: 'Downtown' },
@@ -123,9 +113,6 @@ export function BostonBuildingsPage({ provider }: { provider: MapProvider }) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [timing, setTiming] = useState<{ load: number; decode: number } | null>(null);
   const [tap, setTap] = useState<Tap | null>(null);
-  const [box, setBox] = useState<GeoBox>(() =>
-    approximateBox(INIT_CAMERA.position, INIT_CAMERA.zoom)
-  );
   const highlightedRef = useRef<{ state: PolygonState; fill: string } | null>(null);
 
   useEffect(() => {
@@ -177,15 +164,6 @@ export function BostonBuildingsPage({ provider }: { provider: MapProvider }) {
   onTapRef.current = onTap;
   const onMapClick = useCallback((point: GeoPoint) => onTapRef.current(null, null, point), []);
 
-  // Biggest outlines first: zoomed out, the large buildings and parcels are drawn.
-  const order = useMemo(() => {
-    if (!doc) return null;
-    const size = doc.buildings.map(({ bounds: [w, s, e, n] }) => (e - w) * (n - s));
-    const indices = doc.buildings.map((_, i) => i);
-    indices.sort((a, b) => size[b] - size[a] || a - b);
-    return indices;
-  }, [doc]);
-
   // Every polygon of the dataset and area, and how many vertices they have.
   const totals = useMemo(() => {
     if (!doc) return null;
@@ -199,29 +177,10 @@ export function BostonBuildingsPage({ provider }: { provider: MapProvider }) {
     return { polygons, vertices };
   }, [doc, area]);
 
-  const selection = useMemo(() => {
-    if (!doc || !order) return null;
-    return pickInOrder(
-      order,
-      (i) => {
-        const building = doc.buildings[i];
-        if (building.l > area) return false;
-        const [minLng, minLat, maxLng, maxLat] = building.bounds;
-        return boxIntersects(box, minLng, minLat, maxLng, maxLat);
-      },
-      MAX_POLYGONS
-    );
-  }, [doc, order, area, box]);
-
-  const statesRef = useRef<{ doc: BuildingsDoc | null; byIndex: Map<number, PolygonState> }>({
-    doc: null,
-    byIndex: new Map(),
-  });
-  const states = useMemo(() => {
-    if (!doc || !selection) return [];
-    const previous = statesRef.current.doc === doc ? statesRef.current.byIndex : new Map();
-    const { states: list, byIndex } = reuseStates(previous, selection.picked, (i) => {
-      const building = doc.buildings[i];
+  // One state per polygon of the dataset, made once per dataset.
+  const allStates = useMemo(() => {
+    if (!doc) return [];
+    return doc.buildings.map((building) => {
       const [outer, ...holes] = building.rings;
       return createPolygonState({
         id: building.id,
@@ -234,17 +193,15 @@ export function BostonBuildingsPage({ provider }: { provider: MapProvider }) {
         onClick: (event) => onTapRef.current(event.state, building, event.clicked),
       });
     });
-    statesRef.current = { doc, byIndex };
-    return list;
     // `dataset` changes only together with `doc`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doc, selection]);
+  }, [doc]);
 
-  const handleCameraMoveEnd = useCallback((camera: MapCameraPosition) => {
-    setBox((current) => cameraBox(camera) ?? current);
-  }, []);
-
-  const capped = selection != null && selection.matched > selection.picked.length;
+  // The polygons of the chosen area (Downtown has three nested ones).
+  const states = useMemo(() => {
+    if (!doc) return [];
+    return allStates.filter((_, i) => doc.buildings[i].l <= area);
+  }, [doc, allStates, area]);
 
   return (
     <View style={styles.mapContainer}>
@@ -255,22 +212,14 @@ export function BostonBuildingsPage({ provider }: { provider: MapProvider }) {
         style={styles.map}
         designTypes={{ maplibre: MapLibreDesign.OsmBright }}
         onMapClick={onMapClick}
-        onCameraMoveEnd={handleCameraMoveEnd}
       >
-        {states.map((state) => (
-          <Polygon key={state.id} state={state} />
-        ))}
+        <Polygons states={states} />
         {tap?.building && tap.point ? (
           <InfoBubble position={tap.point} contentPadding={8}>
             <PolygonInfo building={tap.building} />
           </InfoBubble>
         ) : null}
       </MapViewContainer>
-      {capped ? (
-        <MapNotice
-          text={`Drawing ${formatCount(selection.picked.length)} of ${formatCount(selection.matched)} polygons in view, biggest first. Zoom in to see them all.`}
-        />
-      ) : null}
       {loading ? <LoadingOverlay text={loading} /> : null}
       <View style={styles.controlPanel}>
         <Text style={styles.title}>Boston buildings</Text>

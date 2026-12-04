@@ -53,29 +53,3 @@ export function decodeAntennas(bytes: Uint8Array): AntennaTable {
     carriers,
   };
 }
-
-/**
- * Every index once, in a fixed pseudo-random order. Taking the first N of
- * this order that are in view gives an even sample of what is in view, and
- * the same cells stay picked while the view changes a little.
- */
-export function shuffledOrder(count: number, seed = 0x5eed): Int32Array {
-  const order = new Int32Array(count);
-  for (let i = 0; i < count; i++) order[i] = i;
-  let s = seed >>> 0;
-  const random = () => {
-    // mulberry32
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  for (let i = count - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    const tmp = order[i];
-    order[i] = order[j];
-    order[j] = tmp;
-  }
-  return order;
-}
