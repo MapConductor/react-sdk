@@ -9,6 +9,10 @@ const config = getDefaultConfig(projectRoot);
 if (!config.resolver.assetExts.includes('zip')) {
   config.resolver.assetExts.push('zip');
 }
+// Street Trees サンプルのデータ（tokyo-trees.bin、android/ios/web と同じバイト列）。
+if (!config.resolver.assetExts.includes('bin')) {
+  config.resolver.assetExts.push('bin');
+}
 
 config.watchFolders = [workspaceRoot];
 config.resolver.nodeModulesPaths = [
