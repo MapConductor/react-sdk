@@ -55,6 +55,18 @@ jobs:
       - name: Build shared packages
         run: npm run build -w @mapconductor/js-sdk-core -w @mapconductor/js-sdk-react
 
+      # reactnative-for-* は同名の web パッケージ（react-for-*）の dist を読む
+      # （例: reactnative-for-googlemaps のテストが `react-for-googlemaps/state` を import する）。
+      # 依存の版がワークスペースと一致するとレジストリ版でなくワークスペースにリンクされ、
+      # その dist は誰も作らないので、ここで作っておく。
+      - name: Build web providers used by the RN packages
+        run: >-
+          npm run build
+          -w @mapconductor/react-for-arcgis -w @mapconductor/react-for-googlemaps
+          -w @mapconductor/react-for-longdo -w @mapconductor/react-for-mapbox
+          -w @mapconductor/react-for-maplibre -w @mapconductor/react-for-maptiler
+          -w @mapconductor/react-for-template -w @mapconductor/react-for-tomtom
+
       # ワークスペース横断。各パッケージの `pretest` が自分の dist を作る。
       - name: Test
         run: npm test
