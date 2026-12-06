@@ -542,6 +542,21 @@ final class MapConductorBasicUITests: XCTestCase {
         }
     }
 
+    /// GBIF ページを開くと、BigQuery の応答待ちの間は地図の中央にスピナーが出るか。
+    /// 応答は 1 秒前後で返るので、待たずに続けて撮る。
+    func testGbifQueryingSpinner() throws {
+        waitForMapToSettle(seconds: 10)
+        openPageScrolling("Biodiversity in Japan (GBIF)")
+        let spinner = app.descendants(matching: .any)["Querying BigQuery…"].firstMatch
+        let shown = spinner.waitForExistence(timeout: 10)
+        attach(name: "gbif-querying")
+        for i in 1...4 {
+            waitForMapToSettle(seconds: 1)
+            attach(name: "gbif-after-\(i)s")
+        }
+        XCTAssertTrue(shown, "問い合わせ中のスピナーが出ない")
+    }
+
     /// Tilt ページのスライダーで地図が傾くか（TomTom はズームで tilt を抑えるので、
     /// 以前のズーム 14 ではほぼ傾かなかった）。プロバイダごとに 0 度、スライダーで傾けた後、60 のボタンの後を撮る。
     func testTiltSlider() throws {

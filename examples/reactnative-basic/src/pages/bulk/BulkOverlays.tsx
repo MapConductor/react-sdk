@@ -9,9 +9,9 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
  * It covers only the page's own work; {@link DrawingOverlay} covers adding to
  * the map.
  */
-export function LoadingOverlay({ text }: { text: string }) {
+export function LoadingOverlay({ text, dim = true }: { text: string; dim?: boolean }) {
   return (
-    <View style={styles.overlay} pointerEvents="none">
+    <View style={[styles.overlay, dim && styles.dim]} pointerEvents="none">
       <View style={styles.card} accessibilityRole="progressbar" accessibilityLabel={text}>
         <ActivityIndicator size="small" color="#2563eb" />
         <Text style={styles.text}>{text}</Text>
@@ -22,16 +22,17 @@ export function LoadingOverlay({ text }: { text: string }) {
 
 /**
  * Over the map while a collection adds its states (between onAddStart and
- * onAddEnd). Shown after 150 ms, as the Android and web samples' overlay is,
- * so that a short update does not flash.
+ * onAddEnd), or while a query is answered. Shown after 150 ms, as the Android
+ * and web samples' overlay is, so that a short update does not flash. `dim`
+ * false leaves the map undimmed, for an overlay that comes back on every move.
  */
-export function DrawingOverlay({ text }: { text: string }) {
+export function DrawingOverlay({ text, dim = true }: { text: string; dim?: boolean }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setVisible(true), 150);
     return () => clearTimeout(timer);
   }, []);
-  return visible ? <LoadingOverlay text={text} /> : null;
+  return visible ? <LoadingOverlay text={text} dim={dim} /> : null;
 }
 
 const styles = StyleSheet.create({
@@ -43,6 +44,8 @@ const styles = StyleSheet.create({
     left: 0,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  dim: {
     backgroundColor: 'rgba(15, 23, 42, 0.2)',
   },
   card: {
