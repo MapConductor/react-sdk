@@ -568,6 +568,29 @@ final class MapConductorBasicUITests: XCTestCase {
         }
     }
 
+    /// Fit Bounds（native と同じ）: マーカーを長押しでドラッグすると赤い範囲が出て、
+    /// 離すとその範囲へ fitBounds し、1.5 秒後に範囲が消える。
+    func testFitBoundsDrag() throws {
+        waitForMapToSettle(seconds: 10)
+        selectProvider("GoogleMapView")
+        openPageScrolling("Fit Bounds")
+        waitForMapToSettle(seconds: 8)
+        attach(name: "fitbounds-0")
+        // マーカーは地図の中央（初期カメラの中心）。ピンの頭は先端より少し上。
+        let window = app.windows.firstMatch
+        let origin = window.coordinate(withNormalizedOffset: .zero)
+        let frame = window.frame
+        let mapTop: CGFloat = 60
+        let center = CGPoint(x: frame.midX, y: mapTop + (frame.height - mapTop) / 2 - 18)
+        let start = origin.withOffset(CGVector(dx: center.x, dy: center.y))
+        let end = origin.withOffset(CGVector(dx: center.x - 150, dy: center.y + 200))
+        start.press(forDuration: 1.0, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.5)
+        waitForMapToSettle(seconds: 0.5)
+        attach(name: "fitbounds-drop")
+        waitForMapToSettle(seconds: 3)
+        attach(name: "fitbounds-after")
+    }
+
     /// メニューの下の方は画面外にあるので、見つかるまでドロワーをスクロールする。
     private func openPageScrolling(_ title: String) {
         let menuButton = app.buttons["Open samples menu"]
