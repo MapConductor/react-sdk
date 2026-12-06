@@ -531,13 +531,40 @@ final class MapConductorBasicUITests: XCTestCase {
     }
 
     /// US Antenna Horizons の「Adding to the map…」スピナー（onAddStart〜onAddEnd）。
-    /// 送信中に出て、描き終わると消えることを 5 秒おきに撮って見る。
+    /// 送信中に出て、円が描き終わってから消えることを 2 秒おきに撮って見る
+    /// （消えるのと円が出るのが同じ頃か。iOS では以前、円より 5 秒早く消えていた）。
     func testAntennaAddProgress() throws {
         waitForMapToSettle(seconds: 10)
         openPageScrolling("US Antenna Horizons")
-        for t in stride(from: 5, through: 60, by: 5) {
-            waitForMapToSettle(seconds: 5)
+        for t in stride(from: 2, through: 60, by: 2) {
+            waitForMapToSettle(seconds: 2)
             attach(name: "antenna-progress-\(t)s")
+        }
+    }
+
+    /// Tilt ページのスライダーで地図が傾くか（TomTom はズームで tilt を抑えるので、
+    /// 以前のズーム 14 ではほぼ傾かなかった）。プロバイダごとに 0 度、スライダーで傾けた後、60 のボタンの後を撮る。
+    func testTiltSlider() throws {
+        waitForMapToSettle(seconds: 10)
+        for provider in ["TomTomMapView", "GoogleMapView"] {
+            selectProvider(provider)
+            openPageScrolling("Tilt")
+            waitForMapToSettle(seconds: 10)
+            attach(name: "tilt-\(provider)-0")
+            // RN のスライダーは XCUITest に Slider として見えない（Other）。つまみを
+            // 中央（0 度）から右へ、window 基準の座標でドラッグする。
+            let deg = app.staticTexts["0 deg"].firstMatch
+            XCTAssertTrue(deg.waitForExistence(timeout: 10), "Tilt の値表示が無い")
+            let origin = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+            let y = deg.frame.maxY + 27
+            let start = origin.withOffset(CGVector(dx: deg.frame.midX, dy: y))
+            let end = origin.withOffset(CGVector(dx: deg.frame.midX + 110, dy: y))
+            start.press(forDuration: 0.3, thenDragTo: end)
+            waitForMapToSettle(seconds: 4)
+            attach(name: "tilt-\(provider)-slider")
+            app.otherElements["60"].firstMatch.tap()
+            waitForMapToSettle(seconds: 4)
+            attach(name: "tilt-\(provider)-60")
         }
     }
 
