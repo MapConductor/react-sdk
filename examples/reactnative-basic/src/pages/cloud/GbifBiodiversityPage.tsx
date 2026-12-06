@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Image,
   NativeModules,
   ScrollView,
@@ -21,6 +20,7 @@ import {
 } from '@mapconductor/react-geojson';
 import { MapLibreDesign } from '@mapconductor/reactnative-for-maplibre';
 import { MapViewContainer } from '../MapViewContainer';
+import { DrawingOverlay } from '../bulk/BulkOverlays';
 import type { CommonMapViewState, MapProvider } from '../../providers/types';
 import {
   ATTESTATION_MODE,
@@ -342,6 +342,10 @@ export function GbifBiodiversityPage({ provider }: { provider: MapProvider }) {
         ) : null}
       </MapViewContainer>
 
+      {loading ? (
+        <DrawingOverlay text={t({ en: 'Querying BigQuery…', ja: 'BigQuery に問い合わせ中…' })} dim={false} />
+      ) : null}
+
       <View style={styles.panel}>
         <ScrollView contentContainerStyle={styles.panelContent}>
           <Text style={styles.title}>{t({ en: 'Biodiversity in Japan (GBIF)', ja: '日本の生物の観測記録（GBIF）' })}</Text>
@@ -396,10 +400,7 @@ export function GbifBiodiversityPage({ provider }: { provider: MapProvider }) {
               else setMonth(rounded);
             }}
           />
-          <View style={styles.statusRow}>
-            {loading ? <ActivityIndicator size="small" /> : null}
-            <Text style={error ? styles.warning : styles.note}>{status}</Text>
-          </View>
+          <Text style={error ? styles.warning : styles.note}>{status}</Text>
           <Text style={styles.note}>
             {t({
               en: 'Occurrence data: GBIF.org. Counts follow where people look as much as where species live.',
@@ -475,7 +476,6 @@ const styles = StyleSheet.create({
   chipText: { color: '#1f2937', fontSize: 12 },
   chipTextSelected: { color: '#ffffff', ...semibold },
   sliderLabel: { marginTop: 10, color: '#1f2937', fontSize: 13, ...semibold },
-  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   bubble: { width: 260, padding: 8, backgroundColor: '#ffffff' },
   bubbleTitle: { color: '#111827', fontSize: 13, fontWeight: '700' },
   bubbleSub: { color: '#666666', fontSize: 11, marginTop: 2, marginBottom: 6 },

@@ -9,6 +9,7 @@ import {
 import { InfoBubble, useMapLoaded } from '@mapconductor/js-sdk-react';
 import { GeoJSONLayer, GeoJSONLayerState, GeoJSONParser, colorArgb, type GeoJSONFeatureData } from '@mapconductor/react-geojson';
 import { ControlPanel, SliderControl } from '../../components/ControlPanel';
+import { LoadingOverlay } from '../../components/LoadingOverlay';
 import { MapViewContainer } from '../../MapViewContainer';
 import { useSampleI18n } from '../../samples/i18n';
 import type { Phrase } from '../../samples/language';
@@ -256,6 +257,7 @@ export function GbifBiodiversityPage() {
                     </div>
                 </InfoBubble>
             )}
+            <LoadingOverlay visible={loading} text={t({ en: 'Querying BigQuery…', ja: 'BigQuery に問い合わせ中…' })} />
             <ControlPanel title={t({ en: 'Biodiversity in Japan (GBIF)', ja: '日本の生物の観測記録（GBIF）' })}>
                 {!CLOUD_ENDPOINT && (
                     <p className="control-panel-note">
