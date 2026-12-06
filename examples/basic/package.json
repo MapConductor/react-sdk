@@ -31,6 +31,7 @@
     "@mapconductor/react-for-tomtom": "*",
     "@mapconductor/react-geojson": "*",
     "@mapconductor/react-kml": "*",
+    "@mapconductor/react-pmtiles": "*",
     "@mapconductor/react-heatmap": "*",
     "@mapconductor/react-icons": "*",
     "@mapconductor/react-marker-clustering": "*",
