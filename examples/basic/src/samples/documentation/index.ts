@@ -47,6 +47,7 @@ import cameraRestriction from './pages/camera-restriction';
 import uiSettings from './pages/ui-settings';
 import streetTree from './pages/street-tree';
 import styleAdjustments from './pages/style-adjustments';
+import pmtiles from './pages/pmtiles';
 
 export type { SamplePageDoc } from './types';
 
@@ -92,6 +93,7 @@ const DOCUMENTATION: Record<string, SamplePageDoc> = {
   'ui-settings': uiSettings,
   'street-tree': streetTree,
   'style-adjustments': styleAdjustments,
+  pmtiles,
 };
 
 const FALLBACK: SamplePageDoc = {
@@ -224,6 +226,10 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
   {
     source: '@mapconductor/react-vectortile',
     values: ['VectorTileLayer'],
+  },
+  {
+    source: '@mapconductor/react-pmtiles',
+    values: ['PMTilesRasterLayer'],
   },
   {
     source: '@mapconductor/js-vectorstyle',
