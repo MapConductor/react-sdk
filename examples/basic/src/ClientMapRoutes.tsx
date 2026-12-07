@@ -45,6 +45,7 @@ const PolygonClickPage = lazy(() => import('./pages/polygon/click/PolygonClickPa
 const PolygonGeodesicPage = lazy(() => import('./pages/polygon/geodesic/PolygonGeodesicPage').then(m => ({ default: m.PolygonGeodesicPage })));
 const PolygonHolePage = lazy(() => import('./pages/polygon/hole/PolygonHolePage').then(m => ({ default: m.PolygonHolePage })));
 const PolygonsPage = lazy(() => import('./pages/polygon/collection/PolygonsPage').then(m => ({ default: m.PolygonsPage })));
+const RectanglePage = lazy(() => import('./pages/rectangle/RectanglePage').then(m => ({ default: m.RectanglePage })));
 const BostonBuildingsPage = lazy(() => import('./pages/polygon/boston/BostonBuildingsPage').then(m => ({ default: m.BostonBuildingsPage })));
 const BostonRoadsPage = lazy(() => import('./pages/polyline/boston/BostonRoadsPage').then(m => ({ default: m.BostonRoadsPage })));
 const AntennaHorizonsPage = lazy(() => import('./pages/circle/antennas/AntennaHorizonsPage').then(m => ({ default: m.AntennaHorizonsPage })));
@@ -52,6 +53,9 @@ const BostonTreesPage = lazy(() => import('./pages/circle/boston/BostonTreesPage
 const PolylineClickPage = lazy(() => import('./pages/polyline/click/PolylineClickPage').then(m => ({ default: m.PolylineClickPage })));
 const RasterLayerPage = lazy(() => import('./pages/rasterlayer/RasterLayerPage').then(m => ({ default: m.RasterLayerPage })));
 const VectorTileLayerPage = lazy(() => import('./pages/vectortile/VectorTileLayerPage').then(m => ({ default: m.VectorTileLayerPage })));
+const GbifBiodiversityPage = lazy(() => import('./pages/cloud/GbifBiodiversityPage').then(m => ({ default: m.GbifBiodiversityPage })));
+const PlateauBuildingsPage = lazy(() => import('./pages/vectortile/PlateauBuildingsPage').then(m => ({ default: m.PlateauBuildingsPage })));
+const PMTilesPage = lazy(() => import('./pages/pmtiles/PMTilesPage').then(m => ({ default: m.PMTilesPage })));
 const StyleAdjustmentsPage = lazy(() => import('./pages/vectorstyle/StyleAdjustmentsPage').then(m => ({ default: m.StyleAdjustmentsPage })));
 const HeatmapLayerPage = lazy(() => import('./pages/heatmaplayer/HeatmapLayerPage').then(m => ({ default: m.HeatmapLayerPage })));
 const BasicGeoJSONPage = lazy(() => import('./pages/geojson/basic/BasicGeoJSONPage').then(m => ({ default: m.BasicGeoJSONPage })));
@@ -106,6 +110,7 @@ function pageContent(page: string | undefined) {
     case 'polygon-geodesic': return <PolygonGeodesicPage />;
     case 'polygon-hole': return <PolygonHolePage />;
     case 'polygons': return <PolygonsPage />;
+    case 'rectangle': return <RectanglePage />;
     case 'boston-buildings': return <BostonBuildingsPage />;
     case 'boston-roads': return <BostonRoadsPage />;
     case 'antenna-horizons': return <AntennaHorizonsPage />;
@@ -113,6 +118,9 @@ function pageContent(page: string | undefined) {
     case 'ground-image': return <GroundImagePage />;
     case 'raster-layer': return <RasterLayerPage />;
     case 'vector-tile': return <VectorTileLayerPage />;
+    case 'plateau-buildings': return <PlateauBuildingsPage />;
+    case 'gbif-japan': return <GbifBiodiversityPage />;
+    case 'pmtiles': return <PMTilesPage />;
     case 'style-adjustments': return <StyleAdjustmentsPage />;
     case 'info-bubble-simple': return <SimpleInfoBubblePage />;
     case 'info-bubble-styled': return <StyledInfoBubblePage />;

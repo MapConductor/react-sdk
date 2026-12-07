@@ -21,6 +21,10 @@ name: Deploy basic example
 #
 # The list must stay in sync with examples/basic/.env; a missing entry does not
 # fail the build, it just ships a bundle where that one provider is blank.
+# Repository variables (public web configuration for the GBIF demo):
+#   VITE_MC_CLOUD_ENDPOINT, VITE_MC_FIREBASE_API_KEY, VITE_MC_FIREBASE_APP_ID,
+#   VITE_MC_FIREBASE_PROJECT_ID, VITE_MC_RECAPTCHA_SITE_KEY
+#
 # The VITE_* values are embedded into the static bundle at build time.
 
 on:
@@ -48,7 +52,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
 
       # The @mapconductor/* packages are not published to npm yet. They live in
@@ -81,6 +85,14 @@ jobs:
           VITE_MAPTILER: ${{ secrets.VITE_MAPTILER }}
           VITE_LONGDO: ${{ secrets.VITE_LONGDO }}
           VITE_MAPPLS_API_KEY: ${{ secrets.VITE_MAPPLS_API_KEY }}
+          # GBIF demo: the MapConductor query proxy and the Firebase App Check
+          # settings it verifies. Public web configuration, kept in repository
+          # variables rather than secrets.
+          VITE_MC_CLOUD_ENDPOINT: ${{ vars.VITE_MC_CLOUD_ENDPOINT }}
+          VITE_MC_FIREBASE_API_KEY: ${{ vars.VITE_MC_FIREBASE_API_KEY }}
+          VITE_MC_FIREBASE_APP_ID: ${{ vars.VITE_MC_FIREBASE_APP_ID }}
+          VITE_MC_FIREBASE_PROJECT_ID: ${{ vars.VITE_MC_FIREBASE_PROJECT_ID }}
+          VITE_MC_RECAPTCHA_SITE_KEY: ${{ vars.VITE_MC_RECAPTCHA_SITE_KEY }}
 
       - name: Deploy to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0

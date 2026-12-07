@@ -473,6 +473,211 @@ final class MapConductorBasicUITests: XCTestCase {
     /// `Text` が要素ツリーに名前の無い Other としてしか出ない（実機でツリーを
     /// 取って確認した。`testDumpAccessibilityTree` 参照）。ラベルの出所は
     /// App.tsx の `PROVIDER_LABELS`。
+    /// native に揃えて足したページ（feat/rn-sample-parity）を順に開いて画を残す。
+    /// 判定はしない。開いて落ちないことと、画を目で見るためのもの。
+    func testParityPagesOpen() throws {
+        let pages: [(String, TimeInterval)] = [
+            ("Projected Coordinates", 8),
+            ("Camera Restriction", 8),
+            ("Marker", 8),
+            ("Marker Label Position", 8),
+            ("Street Trees", 60),
+            ("US Antenna Horizons", 30),
+            ("Boston Roads", 25),
+            ("Polygons", 10),
+            ("Boston Buildings", 25),
+            ("If the Arakawa Floods (PLATEAU)", 15),
+            ("Biodiversity in Japan (GBIF)", 10),
+        ]
+        waitForMapToSettle(seconds: 10)
+        for (index, page) in pages.enumerated() {
+            openPageScrolling(page.0)
+            waitForMapToSettle(seconds: page.1)
+            attach(name: String(format: "%02d-%@", index + 1, page.0))
+        }
+    }
+
+    /// Street Trees は 14.4 万本。描き終わるまで時間を追って撮る。
+    func testStreetTreesOverTime() throws {
+        waitForMapToSettle(seconds: 10)
+        openPageScrolling("Street Trees")
+        for t in [30, 60, 90, 120, 180] {
+            waitForMapToSettle(seconds: t == 30 ? 30 : (t == 180 ? 60 : 30))
+            attach(name: "trees-\(t)s")
+        }
+        let map = app.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.45))
+        map.doubleTap()
+        waitForMapToSettle(seconds: 3)
+        map.doubleTap()
+        waitForMapToSettle(seconds: 15)
+        attach(name: "trees-zoomed")
+    }
+
+    /// 一括オーバーレイ（<Circles> / <Polylines> / <Polygons>）のページを開き、
+    /// 時間を追って画を残す。US Antenna Horizons は 72 万個の円を全部送る。
+    func testBulkOverlayPages() throws {
+        waitForMapToSettle(seconds: 10)
+        openPageScrolling("US Antenna Horizons")
+        for t in [20, 40, 60, 90] {
+            waitForMapToSettle(seconds: t == 20 ? 20 : (t == 90 ? 30 : 20))
+            attach(name: "antenna-\(t)s")
+        }
+        openPageScrolling("Boston Roads")
+        waitForMapToSettle(seconds: 20)
+        attach(name: "boston-roads")
+        openPageScrolling("Boston Buildings")
+        waitForMapToSettle(seconds: 15)
+        attach(name: "boston-buildings")
+    }
+
+    /// US Antenna Horizons の「Adding to the map…」スピナー（onAddStart〜onAddEnd）。
+    /// 送信中に出て、円が描き終わってから消えることを 2 秒おきに撮って見る
+    /// （消えるのと円が出るのが同じ頃か。iOS では以前、円より 5 秒早く消えていた）。
+    func testAntennaAddProgress() throws {
+        waitForMapToSettle(seconds: 10)
+        openPageScrolling("US Antenna Horizons")
+        for t in stride(from: 2, through: 60, by: 2) {
+            waitForMapToSettle(seconds: 2)
+            attach(name: "antenna-progress-\(t)s")
+        }
+    }
+
+    /// GBIF ページを開くと、BigQuery の応答待ちの間は地図の中央にスピナーが出るか。
+    /// 応答は 1 秒前後で返るので、待たずに続けて撮る。
+    func testGbifQueryingSpinner() throws {
+        waitForMapToSettle(seconds: 10)
+        openPageScrolling("Biodiversity in Japan (GBIF)")
+        let spinner = app.descendants(matching: .any)["Querying BigQuery…"].firstMatch
+        let shown = spinner.waitForExistence(timeout: 10)
+        attach(name: "gbif-querying")
+        for i in 1...4 {
+            waitForMapToSettle(seconds: 1)
+            attach(name: "gbif-after-\(i)s")
+        }
+        XCTAssertTrue(shown, "問い合わせ中のスピナーが出ない")
+    }
+
+    /// Tilt ページのスライダーで地図が傾くか（TomTom はズームで tilt を抑えるので、
+    /// 以前のズーム 14 ではほぼ傾かなかった）。プロバイダごとに 0 度、スライダーで傾けた後、60 のボタンの後を撮る。
+    func testTiltSlider() throws {
+        waitForMapToSettle(seconds: 10)
+        for provider in ["TomTomMapView", "GoogleMapView"] {
+            selectProvider(provider)
+            openPageScrolling("Tilt")
+            waitForMapToSettle(seconds: 10)
+            attach(name: "tilt-\(provider)-0")
+            // RN のスライダーは XCUITest に Slider として見えない（Other）。つまみを
+            // 中央（0 度）から右へ、window 基準の座標でドラッグする。
+            let deg = app.staticTexts["0 deg"].firstMatch
+            XCTAssertTrue(deg.waitForExistence(timeout: 10), "Tilt の値表示が無い")
+            let origin = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+            let y = deg.frame.maxY + 27
+            let start = origin.withOffset(CGVector(dx: deg.frame.midX, dy: y))
+            let end = origin.withOffset(CGVector(dx: deg.frame.midX + 110, dy: y))
+            start.press(forDuration: 0.3, thenDragTo: end)
+            waitForMapToSettle(seconds: 4)
+            attach(name: "tilt-\(provider)-slider")
+            app.otherElements["60"].firstMatch.tap()
+            waitForMapToSettle(seconds: 4)
+            attach(name: "tilt-\(provider)-60")
+        }
+    }
+
+    /// Fit Bounds（native と同じ）: マーカーを長押しでドラッグすると赤い範囲が出て、
+    /// 離すとその範囲へ fitBounds し、1.5 秒後に範囲が消える。
+    func testFitBoundsDrag() throws {
+        waitForMapToSettle(seconds: 10)
+        selectProvider("GoogleMapView")
+        openPageScrolling("Fit Bounds")
+        waitForMapToSettle(seconds: 8)
+        attach(name: "fitbounds-0")
+        // マーカーは地図の中央（初期カメラの中心）。ピンの頭は先端より少し上。
+        let window = app.windows.firstMatch
+        let origin = window.coordinate(withNormalizedOffset: .zero)
+        let frame = window.frame
+        let mapTop: CGFloat = 60
+        let center = CGPoint(x: frame.midX, y: mapTop + (frame.height - mapTop) / 2 - 18)
+        let start = origin.withOffset(CGVector(dx: center.x, dy: center.y))
+        let end = origin.withOffset(CGVector(dx: center.x - 150, dy: center.y + 200))
+        start.press(forDuration: 1.0, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.5)
+        waitForMapToSettle(seconds: 0.5)
+        attach(name: "fitbounds-drop")
+        waitForMapToSettle(seconds: 3)
+        attach(name: "fitbounds-after")
+    }
+
+    /// Rectangle ページ。セルのタップで色が変わり、矩形のタップが届き、角の
+    /// マーカーを引くと同じ RectangleState が形を変えることを画で見る。
+    /// 座標は iPad（834x1194 pt）の初期カメラで測ったもの。判定はしない。
+    func testRectanglePage() throws {
+        waitForMapToSettle(seconds: 10)
+        selectProvider("GoogleMapView")
+        openPageScrolling("Rectangle")
+        waitForMapToSettle(seconds: 10)
+        attach(name: "rect-google-0-open")
+
+        let origin = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+        func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate {
+            origin.withOffset(CGVector(dx: x, dy: y))
+        }
+        at(588, 676).tap()
+        waitForMapToSettle(seconds: 2)
+        attach(name: "rect-google-1-cell")
+        at(395, 650).tap()
+        waitForMapToSettle(seconds: 2)
+        attach(name: "rect-google-2-area")
+        at(474, 541).press(forDuration: 1.0, thenDragTo: at(594, 441), withVelocity: .slow, thenHoldForDuration: 0.5)
+        waitForMapToSettle(seconds: 2)
+        attach(name: "rect-google-3-ne")
+        at(311, 697).press(forDuration: 1.0, thenDragTo: at(231, 797), withVelocity: .slow, thenHoldForDuration: 0.5)
+        waitForMapToSettle(seconds: 2)
+        attach(name: "rect-google-4-sw")
+
+        selectProvider("MapLibreMapView")
+        waitForMapToSettle(seconds: 30)
+        attach(name: "rect-maplibre-0-switched")
+        at(640, 720).tap()
+        waitForMapToSettle(seconds: 2)
+        attach(name: "rect-maplibre-1-cell")
+    }
+
+    /// Polygons ページ。+ で 1 行増え、Recolor で全部の色が変わり、タップした
+    /// 六角形だけ色が変わることを画で見る。座標は iPad（834x1194 pt）で測ったもの。
+    func testPolygonsPage() throws {
+        waitForMapToSettle(seconds: 10)
+        selectProvider("GoogleMapView")
+        openPageScrolling("Polygons")
+        waitForMapToSettle(seconds: 10)
+        attach(name: "polygons-0-open")
+        let origin = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+        origin.withOffset(CGVector(dx: 90, dy: 130)).tap()
+        waitForMapToSettle(seconds: 2)
+        attach(name: "polygons-1-plus")
+        origin.withOffset(CGVector(dx: 162, dy: 130)).tap()
+        waitForMapToSettle(seconds: 2)
+        attach(name: "polygons-2-recolor")
+        origin.withOffset(CGVector(dx: 417, dy: 597)).tap()
+        waitForMapToSettle(seconds: 2)
+        attach(name: "polygons-3-tap")
+    }
+
+    /// メニューの下の方は画面外にあるので、見つかるまでドロワーをスクロールする。
+    private func openPageScrolling(_ title: String) {
+        let menuButton = app.buttons["Open samples menu"]
+        XCTAssertTrue(menuButton.waitForExistence(timeout: 30), "メニューボタンが見つからない")
+        menuButton.tap()
+        let item = app.buttons[title]
+        XCTAssertTrue(item.waitForExistence(timeout: 10), "メニューに『\(title)』が無い")
+        var tries = 0
+        while !item.isHittable && tries < 12 {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.8))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.3))
+            start.press(forDuration: 0.05, thenDragTo: end)
+            tries += 1
+        }
+        item.tap()
+    }
+
     private func selectProvider(_ name: String) {
         let picker = app.buttons["Map provider"]
         XCTAssertTrue(picker.waitForExistence(timeout: 60), "プロバイダ切り替えが見つからない")

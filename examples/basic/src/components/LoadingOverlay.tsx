@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 const SHOW_DELAY_MS = 150;
 
 /**
- * "Loading…" over the map while `visible`, put inside `<MapViewContainer>`
- * beside the collections it waits for. It does not block the map.
+ * "Loading…" (or `text`) over the map while `visible`, put inside
+ * `<MapViewContainer>` beside the collections it waits for. It does not block
+ * the map.
  */
-export function LoadingOverlay({ visible }: { visible: boolean }) {
+export function LoadingOverlay({ visible, text = 'Loading...' }: { visible: boolean; text?: string }) {
   const [shown, setShown] = useState(false);
   useEffect(() => {
     if (!visible) {
@@ -22,7 +23,7 @@ export function LoadingOverlay({ visible }: { visible: boolean }) {
     <div className="loading-overlay" role="status" aria-live="polite">
       <div className="loading-overlay-dialog">
         <span className="loading-overlay-spinner" aria-hidden="true" />
-        Loading...
+        {text}
       </div>
     </div>
   );

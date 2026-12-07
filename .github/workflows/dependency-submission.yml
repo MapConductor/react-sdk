@@ -42,7 +42,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 26
 
       # @mapconductor/* はまだ npm に無い。内部の依存指定を
       # "*" に揃えてローカルの workspace をリンクさせる（揃えないと registry を見に行って 404）。

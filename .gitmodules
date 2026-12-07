@@ -100,3 +100,6 @@
 [submodule "react-vectortile"]
 	path = react-vectortile
 	url = git@github.com:MapConductor/react-vectortile.git
+[submodule "react-pmtiles"]
+	path = react-pmtiles
+	url = git@github.com:MapConductor/react-pmtiles.git

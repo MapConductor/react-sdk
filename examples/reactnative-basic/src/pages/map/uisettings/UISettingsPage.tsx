@@ -111,6 +111,8 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   rowLabel: {
+    // Android では幅を内容に合わせると太字の最後の 1 文字が切れる。行の残りを取る。
+    flex: 1,
     color: '#1f2937',
     fontSize: 14,
     fontWeight: '600',

@@ -28,9 +28,12 @@ import polygon from './pages/polygon';
 import polygonClick from './pages/polygon-click';
 import polygonGeodesic from './pages/polygon-geodesic';
 import polygonHole from './pages/polygon-hole';
+import rectangle from './pages/rectangle';
 import groundImage from './pages/ground-image';
 import rasterLayer from './pages/raster-layer';
 import vectorTile from './pages/vector-tile';
+import plateauBuildings from './pages/plateau-buildings';
+import gbifJapan from './pages/gbif-japan';
 import infoBubbleSimple from './pages/info-bubble-simple';
 import infoBubbleStyled from './pages/info-bubble-styled';
 import infoBubbleMultiple from './pages/info-bubble-multiple';
@@ -45,6 +48,7 @@ import cameraRestriction from './pages/camera-restriction';
 import uiSettings from './pages/ui-settings';
 import streetTree from './pages/street-tree';
 import styleAdjustments from './pages/style-adjustments';
+import pmtiles from './pages/pmtiles';
 
 export type { SamplePageDoc } from './types';
 
@@ -71,9 +75,11 @@ const DOCUMENTATION: Record<string, SamplePageDoc> = {
   'polygon-click': polygonClick,
   'polygon-geodesic': polygonGeodesic,
   'polygon-hole': polygonHole,
+  rectangle,
   'ground-image': groundImage,
   'raster-layer': rasterLayer,
   'vector-tile': vectorTile,
+  'plateau-buildings': plateauBuildings,
   'info-bubble-simple': infoBubbleSimple,
   'info-bubble-styled': infoBubbleStyled,
   'info-bubble-multiple': infoBubbleMultiple,
@@ -82,12 +88,14 @@ const DOCUMENTATION: Record<string, SamplePageDoc> = {
   'geojson-layer': geojsonLayer,
   'kml-layer': kmlLayer,
   'heatmap-layer': heatmapLayer,
+  'gbif-japan': gbifJapan,
   'threejs-object': threejsObject,
   'fit-bounds': fitBounds,
   'camera-restriction': cameraRestriction,
   'ui-settings': uiSettings,
   'street-tree': streetTree,
   'style-adjustments': styleAdjustments,
+  pmtiles,
 };
 
 const FALLBACK: SamplePageDoc = {
@@ -182,6 +190,7 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
       'createPolygonEntity',
       'createPolylineState',
       'createRasterLayerState',
+      'createRectangleState',
     ],
     types: [
       'GeoPoint',
@@ -206,6 +215,8 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
       'Polygon',
       'Polyline',
       'RasterLayer',
+      'Rectangle',
+      'Rectangles',
       'useMapLoaded',
     ],
   },
@@ -220,6 +231,10 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
   {
     source: '@mapconductor/react-vectortile',
     values: ['VectorTileLayer'],
+  },
+  {
+    source: '@mapconductor/react-pmtiles',
+    values: ['PMTilesRasterLayer'],
   },
   {
     source: '@mapconductor/js-vectorstyle',

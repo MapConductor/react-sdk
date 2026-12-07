@@ -2,10 +2,11 @@
 
 buildscript {
   ext {
-    // android-sdk (mavenLocal の com.mapconductor:* 1.3.1) が Kotlin 2.4 でコンパイル
-    // されているため、RN 側は 2.3 系（Expo の pika-compiler が対応する最新）に上げる。Kotlin は +1 マイナーの
-    // メタデータ前方互換があるため 2.3 で 2.4.0 メタデータを読める。RN 既定 (2.1.x) のままだと
-    // "Module was compiled with an incompatible version of Kotlin" で落ちる。
+    // android-sdk (mavenLocal の com.mapconductor:*) は Kotlin 2.4.20 だが、ここは 2.3.20 に留める。
+    // Expo の pika-compiler は 2.3.20 までしか出ておらず、Expo 58 は pika を切ると起動時に
+    // `isIntrospectable<T>() should be replaced by the compiler plugin` で落ちる（実機で確認）。
+    // Kotlin は +1 マイナーのメタデータ前方互換があるので 2.3 で 2.4 のライブラリを読める。
+    // pika が 2.4 に対応するまで 2.4 へ上げないこと（Dependabot の bump も同様）。
     kotlinVersion = '2.3.20'
     // NDK は GitHub の ubuntu ランナーに入っている版に合わせる。RN 既定の 27.0.12077973 は
     // ランナーに無く、CI が毎回ダウンロードしていた（途中で通信が切れて落ちたことがある）。

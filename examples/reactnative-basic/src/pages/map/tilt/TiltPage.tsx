@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Slider from '@react-native-community/slider';
 
@@ -20,9 +20,11 @@ import { MapViewContainer } from '../../MapViewContainer';
 import { useMapStateRef } from '../../../providers/useMapStateRef';
 import type { MapProvider } from '../../../providers/types';
 
+// Zoom 17, as the Android, iOS and web Tilt pages: TomTom limits the tilt by zoom and
+// hardly tilts at all at zoom 14.
 const INIT_CAMERA = MapCameraPosition.from({
   position: GeoPoint.from({ latitude: 21.3069, longitude: -157.8583, altitude: 0 }),
-  zoom: 14,
+  zoom: 17,
   bearing: 0,
   tilt: 0,
 });
@@ -30,33 +32,33 @@ const INIT_CAMERA = MapCameraPosition.from({
 const TILT_PRESETS = [-60, -30, 0, 30, 60];
 const TILT_DURATION_MS = 400;
 
+/**
+ * Tilts the map's current camera, as the native samples do, so that where the
+ * user has panned or zoomed to stays.
+ */
 function moveTilt(
   mapViewState: MapViewStateInterface<MapDesignTypeInterface<unknown>>,
-  cameraPosition: MapCameraPosition,
   tilt: number,
   durationMillis: number
 ) {
-  const nextCameraPosition = cameraPosition.copy({ tilt });
-  mapViewState.moveCameraTo(nextCameraPosition, durationMillis);
-  return nextCameraPosition;
+  mapViewState.moveCameraTo(mapViewState.cameraPosition.copy({ tilt }), durationMillis);
 }
 
 export function TiltPage({ provider }: { provider: MapProvider }) {
   const [tilt, setTilt] = useState(0);
-  const cameraPositionRef = useRef(INIT_CAMERA);
   const { stateRef, onStateReady } = useMapStateRef();
+
+  // A new provider's map starts from INIT_CAMERA, so the slider starts over too.
+  useEffect(() => {
+    setTilt(0);
+  }, [provider]);
 
   const setCameraTilt = (nextTilt: number, durationMillis = 0) => {
     const clampedTilt = Math.max(-60, Math.min(60, nextTilt));
     setTilt(clampedTilt);
     const mapViewState = stateRef.current;
     if (!mapViewState) return;
-    cameraPositionRef.current = moveTilt(
-      mapViewState,
-      cameraPositionRef.current,
-      clampedTilt,
-      durationMillis
-    );
+    moveTilt(mapViewState, clampedTilt, durationMillis);
   };
 
   return (

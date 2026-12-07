@@ -60,6 +60,7 @@ const PACKAGES = [
   "reactnative-for-mapbox",
   "react-geojson",
   "react-kml",
+  "react-pmtiles",
   "react-heatmap",
   "react-marker-clustering",
   "js-vectorstyle",
