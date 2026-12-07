@@ -36,6 +36,7 @@ import { StreetTreePage } from 'src/pages/marker/streettree/StreetTreePage';
 import { AntennaHorizonsPage } from 'src/pages/circle/antennas/AntennaHorizonsPage';
 import { BostonRoadsPage } from 'src/pages/polyline/boston/BostonRoadsPage';
 import { PolygonsPage } from 'src/pages/polygon/collection/PolygonsPage';
+import { RectanglePage } from 'src/pages/rectangle/RectanglePage';
 import { BostonBuildingsPage } from 'src/pages/polygon/boston/BostonBuildingsPage';
 import { ArakawaFloodPage } from 'src/pages/flood/ArakawaFloodPage';
 import { GbifBiodiversityPage } from 'src/pages/cloud/GbifBiodiversityPage';
@@ -103,6 +104,8 @@ export function MapScreen({ provider, page }: { provider: MapProvider; page: Sam
       return <BostonRoadsPage provider={provider} />;
     case 'polygons':
       return <PolygonsPage provider={provider} />;
+    case 'rectangle':
+      return <RectanglePage provider={provider} />;
     case 'boston-buildings':
       return <BostonBuildingsPage provider={provider} />;
     case 'arakawa-flood':

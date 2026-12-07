@@ -28,6 +28,7 @@ import polygon from './pages/polygon';
 import polygonClick from './pages/polygon-click';
 import polygonGeodesic from './pages/polygon-geodesic';
 import polygonHole from './pages/polygon-hole';
+import rectangle from './pages/rectangle';
 import groundImage from './pages/ground-image';
 import rasterLayer from './pages/raster-layer';
 import vectorTile from './pages/vector-tile';
@@ -74,6 +75,7 @@ const DOCUMENTATION: Record<string, SamplePageDoc> = {
   'polygon-click': polygonClick,
   'polygon-geodesic': polygonGeodesic,
   'polygon-hole': polygonHole,
+  rectangle,
   'ground-image': groundImage,
   'raster-layer': rasterLayer,
   'vector-tile': vectorTile,
@@ -188,6 +190,7 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
       'createPolygonEntity',
       'createPolylineState',
       'createRasterLayerState',
+      'createRectangleState',
     ],
     types: [
       'GeoPoint',
@@ -212,6 +215,8 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
       'Polygon',
       'Polyline',
       'RasterLayer',
+      'Rectangle',
+      'Rectangles',
       'useMapLoaded',
     ],
   },

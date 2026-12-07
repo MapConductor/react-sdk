@@ -50,6 +50,7 @@ const SAMPLE_PAGES: SamplePageDefinition[] = [
   { id: 'polygon-geodesic', label: 'Polygon Geodesic', group: 'Shape' },
   { id: 'polygon-hole', label: 'Polygon with Holes', group: 'Shape' },
   { id: 'polygons', label: 'Polygons', group: 'Shape' },
+  { id: 'rectangle', label: 'Rectangle', group: 'Shape' },
   { id: 'boston-buildings', label: 'Boston Buildings', group: 'Shape' },
   { id: 'info-bubble-simple', label: 'Simple InfoBubble', group: 'InfoBubble' },
   { id: 'info-bubble-multiple', label: 'Multiple InfoBubbles', group: 'InfoBubble' },

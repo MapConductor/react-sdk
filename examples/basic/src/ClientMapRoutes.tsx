@@ -45,6 +45,7 @@ const PolygonClickPage = lazy(() => import('./pages/polygon/click/PolygonClickPa
 const PolygonGeodesicPage = lazy(() => import('./pages/polygon/geodesic/PolygonGeodesicPage').then(m => ({ default: m.PolygonGeodesicPage })));
 const PolygonHolePage = lazy(() => import('./pages/polygon/hole/PolygonHolePage').then(m => ({ default: m.PolygonHolePage })));
 const PolygonsPage = lazy(() => import('./pages/polygon/collection/PolygonsPage').then(m => ({ default: m.PolygonsPage })));
+const RectanglePage = lazy(() => import('./pages/rectangle/RectanglePage').then(m => ({ default: m.RectanglePage })));
 const BostonBuildingsPage = lazy(() => import('./pages/polygon/boston/BostonBuildingsPage').then(m => ({ default: m.BostonBuildingsPage })));
 const BostonRoadsPage = lazy(() => import('./pages/polyline/boston/BostonRoadsPage').then(m => ({ default: m.BostonRoadsPage })));
 const AntennaHorizonsPage = lazy(() => import('./pages/circle/antennas/AntennaHorizonsPage').then(m => ({ default: m.AntennaHorizonsPage })));
@@ -109,6 +110,7 @@ function pageContent(page: string | undefined) {
     case 'polygon-geodesic': return <PolygonGeodesicPage />;
     case 'polygon-hole': return <PolygonHolePage />;
     case 'polygons': return <PolygonsPage />;
+    case 'rectangle': return <RectanglePage />;
     case 'boston-buildings': return <BostonBuildingsPage />;
     case 'boston-roads': return <BostonRoadsPage />;
     case 'antenna-horizons': return <AntennaHorizonsPage />;
