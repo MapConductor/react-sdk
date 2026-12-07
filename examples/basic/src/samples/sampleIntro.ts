@@ -217,6 +217,17 @@ const INTROS: Record<string, SampleIntro> = Object.fromEntries([
     },
   ),
   intro(
+    'rectangle',
+    {
+      en: 'Drag SW or NE to reshape the rectangle; tap a grid cell to toggle it.',
+      ja: 'SW・NE をドラッグすると矩形の形が変わり、格子のマスをタップすると色が切り替わります。',
+      'es-419': 'Arrastra SW o NE para cambiar el rectángulo; toca una celda para alternarla.',
+      de: 'Ziehen Sie SW oder NE, um das Rechteck umzuformen; tippen Sie auf eine Zelle, um sie umzuschalten.',
+      th: 'ลาก SW หรือ NE เพื่อเปลี่ยนรูปสี่เหลี่ยม แตะช่องในตารางเพื่อสลับสี',
+      hi: 'SW या NE खींचकर आयत का आकार बदलें; ग्रिड के खाने पर टैप करके उसे बदलें।',
+    },
+  ),
+  intro(
     'ground-image',
     {
       en: 'Drag a corner marker to move the image bounds.',
