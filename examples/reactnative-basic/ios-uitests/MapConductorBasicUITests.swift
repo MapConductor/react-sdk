@@ -606,6 +606,61 @@ final class MapConductorBasicUITests: XCTestCase {
         attach(name: "fitbounds-after")
     }
 
+    /// Rectangle ページ。セルのタップで色が変わり、矩形のタップが届き、角の
+    /// マーカーを引くと同じ RectangleState が形を変えることを画で見る。
+    /// 座標は iPad（834x1194 pt）の初期カメラで測ったもの。判定はしない。
+    func testRectanglePage() throws {
+        waitForMapToSettle(seconds: 10)
+        selectProvider("GoogleMapView")
+        openPageScrolling("Rectangle")
+        waitForMapToSettle(seconds: 10)
+        attach(name: "rect-google-0-open")
+
+        let origin = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+        func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate {
+            origin.withOffset(CGVector(dx: x, dy: y))
+        }
+        at(588, 676).tap()
+        waitForMapToSettle(seconds: 2)
+        attach(name: "rect-google-1-cell")
+        at(395, 650).tap()
+        waitForMapToSettle(seconds: 2)
+        attach(name: "rect-google-2-area")
+        at(474, 541).press(forDuration: 1.0, thenDragTo: at(594, 441), withVelocity: .slow, thenHoldForDuration: 0.5)
+        waitForMapToSettle(seconds: 2)
+        attach(name: "rect-google-3-ne")
+        at(311, 697).press(forDuration: 1.0, thenDragTo: at(231, 797), withVelocity: .slow, thenHoldForDuration: 0.5)
+        waitForMapToSettle(seconds: 2)
+        attach(name: "rect-google-4-sw")
+
+        selectProvider("MapLibreMapView")
+        waitForMapToSettle(seconds: 30)
+        attach(name: "rect-maplibre-0-switched")
+        at(640, 720).tap()
+        waitForMapToSettle(seconds: 2)
+        attach(name: "rect-maplibre-1-cell")
+    }
+
+    /// Polygons ページ。+ で 1 行増え、Recolor で全部の色が変わり、タップした
+    /// 六角形だけ色が変わることを画で見る。座標は iPad（834x1194 pt）で測ったもの。
+    func testPolygonsPage() throws {
+        waitForMapToSettle(seconds: 10)
+        selectProvider("GoogleMapView")
+        openPageScrolling("Polygons")
+        waitForMapToSettle(seconds: 10)
+        attach(name: "polygons-0-open")
+        let origin = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+        origin.withOffset(CGVector(dx: 90, dy: 130)).tap()
+        waitForMapToSettle(seconds: 2)
+        attach(name: "polygons-1-plus")
+        origin.withOffset(CGVector(dx: 162, dy: 130)).tap()
+        waitForMapToSettle(seconds: 2)
+        attach(name: "polygons-2-recolor")
+        origin.withOffset(CGVector(dx: 417, dy: 597)).tap()
+        waitForMapToSettle(seconds: 2)
+        attach(name: "polygons-3-tap")
+    }
+
     /// メニューの下の方は画面外にあるので、見つかるまでドロワーをスクロールする。
     private func openPageScrolling(_ title: String) {
         let menuButton = app.buttons["Open samples menu"]
