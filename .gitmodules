@@ -107,3 +107,59 @@
 	path = js-for-maplibre
 	url = git@github.com:MapConductor/js-for-maplibre.git
 	branch = develop
+[submodule "js-for-arcgis"]
+	path = js-for-arcgis
+	url = git@github.com:MapConductor/js-for-arcgis.git
+	branch = develop
+[submodule "js-for-azuremaps"]
+	path = js-for-azuremaps
+	url = git@github.com:MapConductor/js-for-azuremaps.git
+	branch = develop
+[submodule "js-for-cesium"]
+	path = js-for-cesium
+	url = git@github.com:MapConductor/js-for-cesium.git
+	branch = develop
+[submodule "js-for-deckgl"]
+	path = js-for-deckgl
+	url = git@github.com:MapConductor/js-for-deckgl.git
+	branch = develop
+[submodule "js-for-googlemaps"]
+	path = js-for-googlemaps
+	url = git@github.com:MapConductor/js-for-googlemaps.git
+	branch = develop
+[submodule "js-for-here"]
+	path = js-for-here
+	url = git@github.com:MapConductor/js-for-here.git
+	branch = develop
+[submodule "js-for-leaflet"]
+	path = js-for-leaflet
+	url = git@github.com:MapConductor/js-for-leaflet.git
+	branch = develop
+[submodule "js-for-longdo"]
+	path = js-for-longdo
+	url = git@github.com:MapConductor/js-for-longdo.git
+	branch = develop
+[submodule "js-for-mapbox"]
+	path = js-for-mapbox
+	url = git@github.com:MapConductor/js-for-mapbox.git
+	branch = develop
+[submodule "js-for-mapkit"]
+	path = js-for-mapkit
+	url = git@github.com:MapConductor/js-for-mapkit.git
+	branch = develop
+[submodule "js-for-mappls"]
+	path = js-for-mappls
+	url = git@github.com:MapConductor/js-for-mappls.git
+	branch = develop
+[submodule "js-for-maptiler"]
+	path = js-for-maptiler
+	url = git@github.com:MapConductor/js-for-maptiler.git
+	branch = develop
+[submodule "js-for-openlayers"]
+	path = js-for-openlayers
+	url = git@github.com:MapConductor/js-for-openlayers.git
+	branch = develop
+[submodule "js-for-tomtom"]
+	path = js-for-tomtom
+	url = git@github.com:MapConductor/js-for-tomtom.git
+	branch = develop
