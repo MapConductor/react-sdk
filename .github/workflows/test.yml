@@ -52,8 +52,10 @@ jobs:
 
       # 各パッケージの `pretest` は自分の dist しか作らない。プロバイダの build は
       # js-sdk-react の dist（型と `/internal`）を読むので、それと js-sdk-core だけ先に作る。
+      # react-for-maplibre は js-for-maplibre（vue-for-maplibre と共有する地図ロジック）の
+      # dist を読むので、それも先に作る。
       - name: Build shared packages
-        run: npm run build -w @mapconductor/js-sdk-core -w @mapconductor/js-sdk-react
+        run: npm run build -w @mapconductor/js-sdk-core -w @mapconductor/js-sdk-react -w @mapconductor/js-for-maplibre
 
       # reactnative-for-* は同名の web パッケージ（react-for-*）の dist を読む
       # （例: reactnative-for-googlemaps のテストが `react-for-googlemaps/state` を import する）。
