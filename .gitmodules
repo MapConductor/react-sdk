@@ -103,3 +103,7 @@
 [submodule "react-pmtiles"]
 	path = react-pmtiles
 	url = git@github.com:MapConductor/react-pmtiles.git
+[submodule "js-for-maplibre"]
+	path = js-for-maplibre
+	url = git@github.com:MapConductor/js-for-maplibre.git
+	branch = develop

@@ -37,6 +37,7 @@ const PACKAGES = [
   "js-sdk-react",
   "react-icons",
   "react-for-googlemaps",
+  "js-for-maplibre",
   "react-for-maplibre",
   "react-for-mapbox",
   "react-for-leaflet",
