@@ -44,6 +44,8 @@ function mount(code) {
       ...params, calls: [],
       moveCameraTo(camera, duration) { this.cameraPosition = camera; this.calls.push({ camera, duration }); },
       fitBounds(bounds, padding) { this.calls.push({ bounds, padding }); },
+      // No native map in Node, as before the map view has mounted.
+      getMapViewHolder() { return null; },
     }), []);
     if (String(key).includes('Design')) return { Normal: design, OsmBrightJa: design, OpenStreetMap: design };
     return key;
@@ -59,7 +61,10 @@ function mount(code) {
     return { getContext: () => ({ fillRect() {}, fillText() {} }),
       toDataURL: format => { assert.equal(format, 'image/png'); return 'data:image/png;base64,test'; } };
   } };
-  new Function('require', 'exports', 'document', output)(source => {
+  // Downloads stay pending: these checks exercise handlers, not fetched data,
+  // and a check should neither touch the network nor depend on a dev server.
+  const fetch = () => new Promise(() => {});
+  new Function('require', 'exports', 'document', 'fetch', output)(source => {
     if (source === 'react') return hooks;
     if (source === 'react/jsx-runtime') return { jsx, jsxs: jsx };
     if (source.endsWith('.css')) return {};
@@ -70,7 +75,7 @@ function mount(code) {
     if (source.startsWith('@mapconductor/react-for-')) return provider;
     if (source === '@mapconductor/react-vectortile' || source === '@mapconductor/react-marker-clustering') return componentNames;
     return require(source);
-  }, exports, document);
+  }, exports, document, fetch);
   const render = () => {
     cursor = 0; effects = [];
     const tree = exports.default();
