@@ -53,6 +53,7 @@ import uiSettings from './pages/ui-settings';
 import streetTree from './pages/street-tree';
 import styleAdjustments from './pages/style-adjustments';
 import pmtiles from './pages/pmtiles';
+import geopackage from './pages/geopackage';
 
 export type { SamplePageDoc } from './types';
 
@@ -104,6 +105,7 @@ const DOCUMENTATION: Record<string, SamplePageDoc> = {
   'street-tree': streetTree,
   'style-adjustments': styleAdjustments,
   pmtiles,
+  geopackage,
 };
 
 const FALLBACK: SamplePageDoc = {
@@ -252,6 +254,10 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
   {
     source: '@mapconductor/js-vectorstyle',
     values: ['buildStyleRules', 'LayerRole'],
+  },
+  {
+    source: '@mapconductor/react-geopackage',
+    values: ['GeoPackageRasterLayer'],
   },
   {
     source: '@mapconductor/react-kml',

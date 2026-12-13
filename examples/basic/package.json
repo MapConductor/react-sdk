@@ -32,6 +32,7 @@
     "@mapconductor/react-geojson": "*",
     "@mapconductor/react-kml": "*",
     "@mapconductor/react-pmtiles": "*",
+    "@mapconductor/react-geopackage": "*",
     "@mapconductor/react-heatmap": "*",
     "@mapconductor/react-icons": "*",
     "@mapconductor/react-marker-clustering": "*",
