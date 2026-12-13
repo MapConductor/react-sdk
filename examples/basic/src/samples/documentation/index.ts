@@ -197,6 +197,7 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
       'MapCameraPosition',
       'MapDesignTypeInterface',
       'MapViewStateInterface',
+      'MapViewHolder',
       'MarkerLabelPosition',
       'MarkerState',
       'VisibleRegion',
