@@ -7,10 +7,12 @@ import { useSampleI18n } from '../../samples/i18n';
 import type { Phrase } from '../../samples/language';
 
 /**
- * Aerial photographs of the area around Tokyo Station, 3 km square: 63 JPEG
- * tiles at zooms 11-16 in a 1.4 MB GeoPackage. Made with GDAL
- * (`TILING_SCHEME=GoogleMapsCompatible`) from GSI's seamless aerial photo
- * tiles.
+ * Aerial photographs of the area around Tokyo Station, 3 km square: 63
+ * tiles at zooms 11-16 in a 2.4 MB GeoPackage, JPEG inside and PNG at the
+ * edges, where the photo ends. Made with GDAL from GSI's seamless aerial
+ * photo tiles, with an alpha band added (`gdalbuildvrt -addalpha`) so the
+ * edges are transparent rather than black, then `TILING_SCHEME=GoogleMapsCompatible`
+ * and `TILE_FORMAT=AUTO`.
  */
 const URL = `${import.meta.env.BASE_URL}geopackage/tokyo-station.gpkg`;
 
@@ -26,12 +28,12 @@ const OPACITY: Phrase = {
 };
 
 const CAPTION: Phrase = {
-    en: 'JPEG tiles read from a .gpkg with HTTP Range requests',
-    ja: '.gpkg から HTTP Range で JPEG タイルを読み込み',
-    'es-419': 'Teselas JPEG leídas de un .gpkg con peticiones HTTP Range',
-    de: 'JPEG-Kacheln per HTTP Range aus einer .gpkg gelesen',
-    th: 'อ่านไทล์ JPEG จากไฟล์ .gpkg ด้วยคำขอ HTTP Range',
-    hi: 'HTTP Range अनुरोधों से .gpkg से पढ़ी गई JPEG टाइलें',
+    en: 'Tiles read from a .gpkg with HTTP Range requests',
+    ja: '.gpkg から HTTP Range でタイルを読み込み',
+    'es-419': 'Teselas leídas de un .gpkg con peticiones HTTP Range',
+    de: 'Kacheln per HTTP Range aus einer .gpkg gelesen',
+    th: 'อ่านไทล์จากไฟล์ .gpkg ด้วยคำขอ HTTP Range',
+    hi: 'HTTP Range अनुरोधों से .gpkg से पढ़ी गई टाइलें',
 };
 
 /**

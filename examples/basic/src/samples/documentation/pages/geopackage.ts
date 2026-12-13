@@ -5,8 +5,9 @@ const doc: SamplePageDoc = {
   <GeoPackageRasterLayer url={file} attribution={credit} opacity={opacity} />
 </MapViewContainer>`,
   state: `// A GeoPackage with a tile table in Web Mercator, here made with GDAL:
-//   gdal_translate -of GPKG in.tif tokyo-station.gpkg \\
-//     -co TILING_SCHEME=GoogleMapsCompatible -co TILE_FORMAT=JPEG
+//   gdalbuildvrt -addalpha in.vrt in.tif
+//   gdal_translate -of GPKG in.vrt tokyo-station.gpkg \\
+//     -co TILING_SCHEME=GoogleMapsCompatible -co TILE_FORMAT=AUTO
 //   gdaladdo tokyo-station.gpkg 2 4 8 16 32
 const file = '/geopackage/tokyo-station.gpkg';
 const credit = '地理院タイル';
