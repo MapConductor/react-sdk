@@ -52,8 +52,10 @@ const TABLE_LAYERS: Record<string, object[]> = {
         {
             type: 'symbol',
             minzoom: 15,
-            layout: { 'text-field': ['get', 'knj'], 'text-font': ['NotoSansJP-Regular'], 'text-size': 12 },
-            paint: { 'text-color': '#111827', 'text-halo-color': '#ffffff', 'text-halo-width': 1.5 },
+            // Drawn into the tiles, so between zoom levels it is scaled with
+            // them (down to 0.71x): sized to stay readable there.
+            layout: { 'text-field': ['get', 'knj'], 'text-font': ['NotoSansJP-Regular'], 'text-size': 16 },
+            paint: { 'text-color': '#111827', 'text-halo-color': '#ffffff', 'text-halo-width': 2 },
         },
     ],
 };
