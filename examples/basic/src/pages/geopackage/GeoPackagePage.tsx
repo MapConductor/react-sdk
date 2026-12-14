@@ -150,7 +150,9 @@ export function GeoPackagePage() {
         };
     }, [report]);
 
-    const tileTable = contents.find((content) => content.dataType === 'tiles' && !hidden[content.tableName]);
+    // Kept mounted and hidden rather than unmounted: a raster layer added again
+    // goes on top of the features, which were added after it.
+    const tileTable = contents.find((content) => content.dataType === 'tiles');
     const featureTables = contents
         .filter((content) => content.dataType === 'features' && !hidden[content.tableName])
         .map((content) => content.tableName);
@@ -165,6 +167,7 @@ export function GeoPackagePage() {
                     table={tileTable.tableName}
                     attribution={GSI_ATTRIBUTION}
                     opacity={opacity}
+                    visible={!hidden[tileTable.tableName]}
                     onError={onError}
                 />
             ) : null}
