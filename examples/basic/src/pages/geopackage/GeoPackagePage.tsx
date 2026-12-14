@@ -150,8 +150,8 @@ export function GeoPackagePage() {
         };
     }, [report]);
 
-    // Kept mounted and hidden rather than unmounted: a raster layer added again
-    // goes on top of the features, which were added after it.
+    // Kept mounted and hidden rather than unmounted, so showing it again
+    // refetches nothing; the features stay above it by their zIndex.
     const tileTable = contents.find((content) => content.dataType === 'tiles');
     const featureTables = contents
         .filter((content) => content.dataType === 'features' && !hidden[content.tableName])
@@ -171,7 +171,7 @@ export function GeoPackagePage() {
                     onError={onError}
                 />
             ) : null}
-            {featureTables.length > 0 ? <VectorTileLayer style={style} onDiagnostics={onDiagnostics} /> : null}
+            {featureTables.length > 0 ? <VectorTileLayer style={style} zIndex={1} onDiagnostics={onDiagnostics} /> : null}
             <ControlPanel title="GeoPackage">
                 <SliderControl label={t(OPACITY)} value={opacity} min={0} max={1} onChange={setOpacity} />
                 <p className="control-panel-note">{t(LAYERS)}</p>

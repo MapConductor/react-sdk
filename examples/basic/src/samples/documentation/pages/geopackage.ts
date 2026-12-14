@@ -5,7 +5,7 @@ const doc: SamplePageDoc = {
   value={opacity} onChange={event => setOpacity(Number(event.target.value))} />
 <MapViewContainer state={mapViewState}>
   <GeoPackageRasterLayer url={file} table="tokyo_station" attribution={credit} opacity={opacity} />
-  <VectorTileLayer style={featureStyle} />
+  <VectorTileLayer style={featureStyle} zIndex={1} />
 </MapViewContainer>`,
   state: `// A GeoPackage with a tile table in Web Mercator, here made with GDAL:
 //   gdalbuildvrt -addalpha in.vrt in.tif
