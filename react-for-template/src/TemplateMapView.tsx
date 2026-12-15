@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useObservedMapViewState } from '@mapconductor/js-sdk-react/internal';
 import {
     createRandomId,
     MapCameraPosition as MapCameraPositionNS,
@@ -25,11 +26,11 @@ import { TemplateMapViewController } from './TemplateMapViewController';
  * カメラの保持・`moveCameraTo` の 2 種・`fitBounds`・`attachController`・
  * `uiSettings`・`id` はコアの `MapViewState` が持つ。
  *
- * ## `optimisticCameraUpdate` は web だけ既定 true
+ * ## カメラは地図が報告した値だけ
  *
- * web の地図エンジンはカメライベントが非同期なので、`moveCamera` の直後に
- * `state.cameraPosition` を読んでも古い値が返らないよう、要求値を先に反映する。
- * android / iOS は push で同期的に返るので false。**ここだけ既定が違う。**
+ * `cameraPosition` はビューが `updateCameraPosition()` で押し込んだ値だけを持つ。
+ * `moveCameraTo` は地図へ頼むだけで、要求値を先に書かない（android / iOS と同じ）。
+ * 変化は `useObservedMapViewState` が state を持つコンポーネントへ届ける。
  */
 export class TemplateViewState extends MapViewState<TemplateMapDesignType> {
     private _mapDesignType: TemplateMapDesignType;
@@ -64,6 +65,7 @@ export function useTemplateViewState(params: {
     cameraPosition?: MapCameraPosition;
 } = {}): MapViewStateInterface<TemplateMapDesignType> {
     const [state] = useState(() => new TemplateViewState(params));
+    useObservedMapViewState(state);
     return state;
 }
 

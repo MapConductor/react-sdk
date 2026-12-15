@@ -98,11 +98,13 @@ Capable ファサードもクリックカスケードも**黙って**効かな�
 別経路で動いているなら `degraded` / `approximated` にしてください。**理由は必ず書く**
 （書かないと診断ログがアプリ開発者に何も伝えません）。
 
-### 4-5. `optimisticCameraUpdate`
+### 4-5. カメラは地図が報告した値だけ
 
-web の地図エンジンはカメライベントが非同期なので、既定で **true**（android / iOS は false）。
-`moveCamera` の直後に `state.cameraPosition` を読んでも古い値が返らないようにするためです。
-React には push の等価物がないので、ここだけプラットフォームで既定が違います。
+`state.cameraPosition` には、ビューがカメライベントごとに `updateCameraPosition()` で押し込んだ
+値だけが入ります（android / iOS と同じ）。`moveCameraTo` は地図へ頼むだけで、要求値を先に
+書き込むことはしません。state を持つコンポーネントは `useTemplateViewState` の中の
+`useObservedMapViewState` で再描画されるので、イベントを漏れなく押し込んでいれば
+JSX で読んだ `state.cameraPosition` は常に最新です。
 
 ---
 
