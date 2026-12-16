@@ -251,11 +251,11 @@ declare class TemplateMapViewController extends BaseMapViewController implements
  * カメラの保持・`moveCameraTo` の 2 種・`fitBounds`・`attachController`・
  * `uiSettings`・`id` はコアの `MapViewState` が持つ。
  *
- * ## `optimisticCameraUpdate` は web だけ既定 true
+ * ## カメラは地図が報告した値だけ
  *
- * web の地図エンジンはカメライベントが非同期なので、`moveCamera` の直後に
- * `state.cameraPosition` を読んでも古い値が返らないよう、要求値を先に反映する。
- * android / iOS は push で同期的に返るので false。**ここだけ既定が違う。**
+ * `cameraPosition` はビューが `updateCameraPosition()` で押し込んだ値だけを持つ。
+ * `moveCameraTo` は地図へ頼むだけで、要求値を先に書かない（android / iOS と同じ）。
+ * 変化は `useObservedMapViewState` が state を持つコンポーネントへ届ける。
  */
 declare class TemplateViewState extends MapViewState<TemplateMapDesignType> {
     private _mapDesignType;
@@ -299,4 +299,5 @@ declare function TemplateMapView({ state, mapStyle, onStyleDiagnostics, children
     children?: ReactNode;
 }): react.JSX.Element;
 
-export { TemplateCircleController, TemplateCircleRenderer, TemplateDesign, TemplateGroundImageController, TemplateGroundImageRenderer, TemplateMap, type TemplateMapDesignType, TemplateMapView, TemplateMapViewController, TemplateMapViewHolder, TemplateMarkerController, TemplateMarkerRenderer, TemplatePolygonController, TemplatePolygonRenderer, TemplatePolylineController, TemplatePolylineRenderer, TemplateRasterLayerController, TemplateRasterLayerRenderer, type TemplateShape, TemplateViewState, useTemplateViewState };
+export { TemplateCircleController, TemplateCircleRenderer, TemplateDesign, TemplateGroundImageController, TemplateGroundImageRenderer, TemplateMap, TemplateMapView, TemplateMapViewController, TemplateMapViewHolder, TemplateMarkerController, TemplateMarkerRenderer, TemplatePolygonController, TemplatePolygonRenderer, TemplatePolylineController, TemplatePolylineRenderer, TemplateRasterLayerController, TemplateRasterLayerRenderer, TemplateViewState, useTemplateViewState };
+export type { TemplateMapDesignType, TemplateShape };
