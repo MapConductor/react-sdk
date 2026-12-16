@@ -56,6 +56,7 @@ const VectorTileLayerPage = lazy(() => import('./pages/vectortile/VectorTileLaye
 const GbifBiodiversityPage = lazy(() => import('./pages/cloud/GbifBiodiversityPage').then(m => ({ default: m.GbifBiodiversityPage })));
 const PlateauBuildingsPage = lazy(() => import('./pages/vectortile/PlateauBuildingsPage').then(m => ({ default: m.PlateauBuildingsPage })));
 const PMTilesPage = lazy(() => import('./pages/pmtiles/PMTilesPage').then(m => ({ default: m.PMTilesPage })));
+const GeoPackagePage = lazy(() => import('./pages/geopackage/GeoPackagePage').then(m => ({ default: m.GeoPackagePage })));
 const StyleAdjustmentsPage = lazy(() => import('./pages/vectorstyle/StyleAdjustmentsPage').then(m => ({ default: m.StyleAdjustmentsPage })));
 const HeatmapLayerPage = lazy(() => import('./pages/heatmaplayer/HeatmapLayerPage').then(m => ({ default: m.HeatmapLayerPage })));
 const BasicGeoJSONPage = lazy(() => import('./pages/geojson/basic/BasicGeoJSONPage').then(m => ({ default: m.BasicGeoJSONPage })));
@@ -121,6 +122,7 @@ function pageContent(page: string | undefined) {
     case 'plateau-buildings': return <PlateauBuildingsPage />;
     case 'gbif-japan': return <GbifBiodiversityPage />;
     case 'pmtiles': return <PMTilesPage />;
+    case 'geopackage': return <GeoPackagePage />;
     case 'style-adjustments': return <StyleAdjustmentsPage />;
     case 'info-bubble-simple': return <SimpleInfoBubblePage />;
     case 'info-bubble-styled': return <StyledInfoBubblePage />;

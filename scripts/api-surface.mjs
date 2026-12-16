@@ -80,6 +80,8 @@ const PACKAGES = [
   "react-kml",
   "js-pmtiles",
   "react-pmtiles",
+  "js-geopackage",
+  "react-geopackage",
   "js-heatmap",
   "react-heatmap",
   "js-marker-clustering",

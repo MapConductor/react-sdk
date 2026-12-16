@@ -203,3 +203,11 @@
 	path = js-icons-weather
 	url = git@github.com:MapConductor/js-icons-weather.git
 	branch = develop
+[submodule "js-geopackage"]
+	path = js-geopackage
+	url = git@github.com:MapConductor/js-geopackage.git
+	branch = develop
+[submodule "react-geopackage"]
+	path = react-geopackage
+	url = git@github.com:MapConductor/react-geopackage.git
+	branch = develop
