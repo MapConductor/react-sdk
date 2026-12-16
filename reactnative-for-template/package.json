@@ -42,7 +42,7 @@
   },
   "dependencies": {
     "@mapconductor/js-sdk-core": "^0.5.0",
-    "@mapconductor/js-sdk-react": "^0.5.0",
+    "@mapconductor/js-sdk-react": "^0.6.0",
     "@mapconductor/react-for-template": "^0.3.0"
   },
   "devDependencies": {
