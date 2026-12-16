@@ -8,6 +8,8 @@
       "@mapconductor/js-sdk-react": ["../../js-sdk-react/src/index.ts"],
       "@mapconductor/js-sdk-react/internal": ["../../js-sdk-react/src/internal.ts"],
       "@mapconductor/react-for-googlemaps": ["../../react-for-googlemaps/src/index.ts"],
+      "@mapconductor/js-for-maplibre": ["../../js-for-maplibre/src/index.ts"],
+      "@mapconductor/js-for-maplibre/state": ["../../js-for-maplibre/src/state.ts"],
       "@mapconductor/react-for-maplibre": ["../../react-for-maplibre/src/index.ts"]
     }
   },

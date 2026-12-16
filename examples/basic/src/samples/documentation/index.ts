@@ -28,6 +28,10 @@ import polygon from './pages/polygon';
 import polygonClick from './pages/polygon-click';
 import polygonGeodesic from './pages/polygon-geodesic';
 import polygonHole from './pages/polygon-hole';
+import polygons from './pages/polygons';
+import bostonBuildings from './pages/boston-buildings';
+import bostonRoads from './pages/boston-roads';
+import bostonTrees from './pages/boston-trees';
 import rectangle from './pages/rectangle';
 import groundImage from './pages/ground-image';
 import rasterLayer from './pages/raster-layer';
@@ -49,6 +53,7 @@ import uiSettings from './pages/ui-settings';
 import streetTree from './pages/street-tree';
 import styleAdjustments from './pages/style-adjustments';
 import pmtiles from './pages/pmtiles';
+import geopackage from './pages/geopackage';
 
 export type { SamplePageDoc } from './types';
 
@@ -75,6 +80,10 @@ const DOCUMENTATION: Record<string, SamplePageDoc> = {
   'polygon-click': polygonClick,
   'polygon-geodesic': polygonGeodesic,
   'polygon-hole': polygonHole,
+  polygons,
+  'boston-buildings': bostonBuildings,
+  'boston-roads': bostonRoads,
+  'boston-trees': bostonTrees,
   rectangle,
   'ground-image': groundImage,
   'raster-layer': rasterLayer,
@@ -96,6 +105,7 @@ const DOCUMENTATION: Record<string, SamplePageDoc> = {
   'street-tree': streetTree,
   'style-adjustments': styleAdjustments,
   pmtiles,
+  geopackage,
 };
 
 const FALLBACK: SamplePageDoc = {
@@ -177,6 +187,7 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
       'MarkerAnimation',
       'CircleTilingOptions',
       'MarkerTilingOptions',
+      'PolylineTilingOptions',
       'PolygonManager',
       'RasterLayerSource',
       'Spherical',
@@ -197,8 +208,10 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
       'MapCameraPosition',
       'MapDesignTypeInterface',
       'MapViewStateInterface',
+      'MapViewHolder',
       'MarkerLabelPosition',
       'MarkerState',
+      'PolygonState',
       'VisibleRegion',
     ],
   },
@@ -206,6 +219,7 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
     source: '@mapconductor/js-sdk-react',
     values: [
       'Circles',
+      'Polylines',
       'Circle',
       'GroundImage',
       'InfoBubble',
@@ -213,6 +227,7 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
       'Marker',
       'Markers',
       'Polygon',
+      'Polygons',
       'Polyline',
       'RasterLayer',
       'Rectangle',
@@ -239,6 +254,10 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
   {
     source: '@mapconductor/js-vectorstyle',
     values: ['buildStyleRules', 'LayerRole'],
+  },
+  {
+    source: '@mapconductor/react-geopackage',
+    values: ['GeoPackageRasterLayer'],
   },
   {
     source: '@mapconductor/react-kml',
