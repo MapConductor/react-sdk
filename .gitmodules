@@ -211,3 +211,6 @@
 	path = react-geopackage
 	url = git@github.com:MapConductor/react-geopackage.git
 	branch = develop
+[submodule "parity"]
+	path = parity
+	url = git@github.com:MapConductor/parity.git
