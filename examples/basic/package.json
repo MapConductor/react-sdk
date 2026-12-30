@@ -39,7 +39,7 @@
     "@mapconductor/js-vectorstyle": "*",
     "@mapconductor/react-vectortile": "*",
     "@zip.js/zip.js": "^2.8.26",
-    "firebase": "^13.4.0",
+    "firebase": "^13.5.1",
     "maplibre-gl": "^6.17.0",
     "prism-react-renderer": "^2.4.1",
     "react": "19.3.0",
