@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { GeoPackage, type GeoPackageContent } from '@mapconductor/js-sdk-core';
 import { GeoPackageRasterLayer } from '@mapconductor/react-geopackage';
-import { VectorTileLayer } from '@mapconductor/react-vectortile';
+import { VectorTileLayer, type VectorTileFeature } from '@mapconductor/react-vectortile';
 import { ControlPanel, SliderControl } from '../../components/ControlPanel';
 import { GSI_ATTRIBUTION } from '../../gsiAttributions';
 import { MapViewContainer } from '../../MapViewContainer';
@@ -132,6 +132,9 @@ export function GeoPackagePage() {
     const [contents, setContents] = useState<readonly GeoPackageContent[]>([]);
     const [hidden, setHidden] = useState<Record<string, boolean>>({});
     const [messages, setMessages] = useState<string[]>([]);
+    // The feature a click hit (VectorTileLayer's onClick reads the file's index near the point).
+    const [picked, setPicked] = useState<VectorTileFeature | null>(null);
+    const onFeatureClick = useCallback((feature: VectorTileFeature) => setPicked(feature), []);
     const report = useCallback((message: string) => setMessages((current) => [...current, message].slice(-3)), []);
     const onError = useCallback((error: unknown) => report(`the tiles could not be shown: ${String(error)}`), [report]);
     const onDiagnostics = useCallback(
@@ -173,7 +176,7 @@ export function GeoPackagePage() {
                     onError={onError}
                 />
             ) : null}
-            {featureTables.length > 0 ? <VectorTileLayer style={style} zIndex={1} onDiagnostics={onDiagnostics} /> : null}
+            {featureTables.length > 0 ? <VectorTileLayer style={style} zIndex={1} onDiagnostics={onDiagnostics} onClick={onFeatureClick} /> : null}
             <ControlPanel title="GeoPackage">
                 <SliderControl label={t(OPACITY)} value={opacity} min={0} max={1} onChange={setOpacity} />
                 <p className="control-panel-note">{t(LAYERS)}</p>
@@ -192,6 +195,13 @@ export function GeoPackagePage() {
                     </label>
                 ))}
                 <p className="control-panel-note">{t(CAPTION)}</p>
+                {picked ? (
+                    <p className="control-panel-note" data-testid="geopackage-picked">
+                        {picked.sourceLayer} #{String(picked.id)}
+                        {typeof picked.properties.knj === 'string' ? ` ${picked.properties.knj}` : ''}
+                        {picked.properties.ftCode !== undefined ? ` (ftCode ${String(picked.properties.ftCode)})` : ''}
+                    </p>
+                ) : null}
                 {messages.map((message, i) => (
                     <p className="control-panel-note" style={{ color: '#b91c1c' }} key={i}>
                         {message}
