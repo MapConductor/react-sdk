@@ -1,6 +1,13 @@
 name: Deploy basic example
 
-# Deploys examples/basic to Firebase Hosting.
+# Deploys examples/basic to Firebase Hosting (mapconductor-react.web.app) and
+# to GitHub Pages (custom domain demo-react.mapconductor.com, set in the
+# repository's Pages settings; a CNAME file in the artifact is ignored when
+# Pages is deployed from Actions).
+#
+# GitHub Pages has no rewrites or custom headers, so it relies on
+# scripts/generate-static.mjs emitting <route>/index.html for every route the
+# firebase.json rewrites cover.
 #
 # Required repository secrets:
 #   FIREBASE_SERVICE_ACCOUNT      - JSON key of a service account for the
@@ -102,3 +109,26 @@ jobs:
           channelId: live
           entryPoint: examples/basic
 
+      # dist/server is the SSR bundle generate-static.mjs consumed; it is not
+      # part of the site.
+      - name: Drop SSR bundle from Pages artifact
+        run: rm -rf examples/basic/dist/server
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: examples/basic/dist
+
+  deploy-pages:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
