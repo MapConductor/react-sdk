@@ -1,18 +1,13 @@
 name: Deploy basic example
 
-# Deploys examples/basic to Firebase Hosting (mapconductor-react.web.app) and
-# to GitHub Pages (custom domain demo-react.mapconductor.com, set in the
-# repository's Pages settings; a CNAME file in the artifact is ignored when
-# Pages is deployed from Actions).
+# Deploys examples/basic to GitHub Pages (custom domain
+# demo-react.mapconductor.com, set in the repository's Pages settings; a CNAME
+# file in the artifact is ignored when Pages is deployed from Actions).
 #
 # GitHub Pages has no rewrites or custom headers, so it relies on
-# scripts/generate-static.mjs emitting <route>/index.html for every route the
-# firebase.json rewrites cover.
+# scripts/generate-static.mjs emitting <route>/index.html for every route.
 #
 # Required repository secrets:
-#   FIREBASE_SERVICE_ACCOUNT      - JSON key of a service account for the
-#                                   `mapconductor` Firebase project with the
-#                                   "Firebase Hosting Admin" role
 #   VITE_GOOGLE_MAPS_API_KEY         - Google Maps JavaScript API key
 #   VITE_ARCGIS_API_KEY              - ArcGIS Location Platform API key
 #   VITE_MAPBOX_ACCESS_TOKEN         - Mapbox access token
@@ -100,14 +95,6 @@ jobs:
           VITE_MC_FIREBASE_APP_ID: ${{ vars.VITE_MC_FIREBASE_APP_ID }}
           VITE_MC_FIREBASE_PROJECT_ID: ${{ vars.VITE_MC_FIREBASE_PROJECT_ID }}
           VITE_MC_RECAPTCHA_SITE_KEY: ${{ vars.VITE_MC_RECAPTCHA_SITE_KEY }}
-
-      - name: Deploy to Firebase Hosting
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: mapconductor
-          channelId: live
-          entryPoint: examples/basic
 
       # dist/server is the SSR bundle generate-static.mjs consumed; it is not
       # part of the site.
