@@ -285,12 +285,12 @@ const INTROS: Record<string, SampleIntro> = Object.fromEntries([
   intro(
     'info-bubble-rich',
     {
-      en: 'Tap the button inside the bubble to interact with it.',
-      ja: '吹き出し内のボタンをタップして操作してみましょう。',
-      'es-419': 'Toca el botón dentro del globo para interactuar con él.',
-      de: 'Tippen Sie die Schaltfläche in der Sprechblase an, um mit ihr zu arbeiten.',
-      th: 'แตะปุ่มภายในบับเบิลเพื่อโต้ตอบกับบับเบิล',
-      hi: 'बबल के अंदर के बटन पर टैप करके उससे काम करें।',
+      en: 'Tap the marker to open a bubble with a name, description and rating.',
+      ja: 'マーカーをタップすると、名前・説明・評価を載せた吹き出しが開きます。',
+      'es-419': 'Toca el marcador para abrir un globo con nombre, descripción y valoración.',
+      de: 'Tippen Sie den Marker an, um eine Sprechblase mit Name, Beschreibung und Bewertung zu öffnen.',
+      th: 'แตะมาร์กเกอร์เพื่อเปิดบับเบิลที่มีชื่อ คำอธิบาย และคะแนน',
+      hi: 'मार्कर पर टैप करने से नाम, विवरण और रेटिंग वाला बबल खुलता है।',
     },
   ),
   intro(
