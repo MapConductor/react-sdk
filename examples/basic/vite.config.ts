@@ -105,6 +105,7 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 4003,
+    allowedHosts: ['maskatsum.site'],
   },
   build: {
     // Source maps for this many providers run the build out of heap (6 GB is
